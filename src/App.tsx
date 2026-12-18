@@ -1,0 +1,330 @@
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
+
+const wrap = 'mx-auto w-full max-w-[1376px] px-5 sm:px-8 lg:px-14'
+const eyebrow = 'text-[12px] font-semibold uppercase tracking-[0.19em] text-[#795438]'
+const sectionTitle = 'font-display text-[34px] leading-[1.12] tracking-[-0.035em] text-forest sm:text-[43px]'
+const solid = 'inline-flex min-h-12 items-center justify-center gap-3 bg-forest px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-deep'
+const textLink = 'inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-forest underline decoration-beige underline-offset-[6px] hover:decoration-forest'
+
+const icons: Record<string, ReactNode> = {
+  logo: <><path d="M2 11 12 3l10 8M5 10v11h14V10M9 21v-6h6v6"/><path d="M10 10h4"/></>,
+  arrow: <path d="M3 12h17m-6-6 6 6-6 6"/>,
+  up: <path d="M6 18 18 6M8 6h10v10"/>,
+  search: <><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></>,
+  menu: <path d="M3 6h18M3 12h18M3 18h18"/>,
+  close: <path d="m5 5 14 14M19 5 5 19"/>,
+  diy: <><path d="m13 7 4-4 4 4-4 4m-4-4 4 4-9 9H4v-4Zm-3 3 4 4M5 4l3 3m-4 5 2 2m13 1 2 2m-7 2 2 2"/></>,
+  renovation: <><path d="M3 20h18M5 17V7h14v10M3 7l9-4 9 4"/><path d="M9 17v-5h6v5"/></>,
+  kitchen: <><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 8h16m-12 4h8m-8 0v5h8v-5M8 5.5h.01m4 0h.01m4 0h.01"/></>,
+  decor: <><path d="M7 10 9 3h6l2 7ZM12 10v10m-5 1h10m0-11v4"/></>,
+  improvement: <><path d="m3 10 9-7 9 7m-2-1v12H5V9m4 6h6m-3-3v6"/></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 7 8 6 8-6"/></>,
+  check: <path d="m5 12 4 4L19 6"/>,
+}
+
+function Icon({ name, size = 20 }: { name: string; size?: number }) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">{icons[name]}</svg>
+}
+
+const categories = [
+  { label: 'DIY Projects', nav: 'DIY Projects', icon: 'diy' },
+  { label: 'Renovation', nav: 'Renovation', icon: 'renovation' },
+  { label: 'Kitchen Remodeling', nav: 'Kitchen Remodeling', icon: 'kitchen' },
+  { label: 'Home Decor', nav: 'Home Decor', icon: 'decor' },
+  { label: 'Home Improvement', nav: 'Home Improvement', icon: 'improvement' },
+]
+const navigation = [categories[4], categories[1], categories[0], categories[2], categories[3]]
+
+const imagery = {
+  hero: 'Sunlit living room with timber beams, a linen sofa and a stone fireplace',
+  kitchen: 'Warm sage kitchen with an oak island and brass pendants',
+  entryway: 'Oak entryway bench, woven baskets and wall hooks',
+  bathroom: 'Freestanding bath with brass fittings and warm stone tile',
+  bedroom: 'Airy bedroom with olive linen and natural oak',
+  living: 'Neutral living room with soft upholstery and an arched doorway',
+  backyard: 'Leafy garden patio with limestone paving and inviting chairs',
+}
+type ImageKey = keyof typeof imagery
+function Photo({ image, className = '', eager = false }: { image: ImageKey; className?: string; eager?: boolean }) {
+  const [failed, setFailed] = useState<ImageKey | null>(null)
+  return <div className={`relative overflow-hidden bg-[#e5dfd0] ${className}`}>
+    {failed === image
+      ? <div role="img" aria-label={imagery[image]} className="absolute inset-0 grid place-content-center justify-items-center gap-2 p-4 text-center text-sm text-forest"><Icon name="logo" size={33} />Image unavailable</div>
+      : <img className="absolute inset-0 size-full object-cover" src={`/editorial/${image}.webp`} alt={imagery[image]} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} onError={() => setFailed(image)} />}
+  </div>
+}
+
+type Article = { id: string; title: string; category: string; room: string; image: ImageKey; time: number; intro: string; tips: string[] }
+const featured: Article = {
+  id: 'timeless-kitchen', title: 'How to Design a Kitchen That Never Goes Out of Style', category: 'Kitchen Remodeling', room: 'Kitchen', image: 'kitchen', time: 8,
+  intro: 'From natural materials to a layout that really works, here’s how to create a kitchen that feels just as good years from now as it does today.',
+  tips: ['Start with how you actually cook. Sketch the path between your sink, prep surface, and stove before choosing cabinetry. Keep the space between them clear.', 'Put your budget into surfaces you touch every day. Solid hardware, a good faucet, and a countertop you can comfortably maintain will matter more than a trend-led finish.', 'Layer your lighting. Add task light over prep areas and softer, dimmable light over the island so the kitchen works from breakfast to dinner.'],
+}
+const articles: Article[] = [
+  { id: 'weekend-entryway', title: 'A Weekend Entryway Makeover That Actually Works', category: 'DIY Projects', room: 'Entryway', image: 'entryway', time: 5, intro: 'Create a welcoming landing spot for the things you carry in and out every day.', tips: ['Empty the entry and notice what piles up during a typical week.', 'Use a narrow bench with baskets for shoes and low hooks children can reach.', 'Finish with a washable runner and a small tray for keys.'] },
+  { id: 'bathroom-refresh', title: 'Small Bathroom Updates With a Big Impact', category: 'Renovation', room: 'Bathroom', image: 'bathroom', time: 7, intro: 'Give a tired bathroom a fresher feel without tearing everything out.', tips: ['Start with small repairs: clean or renew tired grout and replace worn seals.', 'Test warm-neutral paint in daylight and artificial light before committing.', 'Coordinate your mirror, towel hooks, and cabinet pulls instead of replacing the entire vanity.'] },
+  { id: 'warmer-living-room', title: 'Simple Ways to Make Your Living Room Feel Warmer', category: 'Home Decor', room: 'Living Room', image: 'living', time: 6, intro: 'Texture, lighting, and a few well-chosen accents can make a room feel more welcoming.', tips: ['Anchor seating with a rug large enough for the front legs of each chair.', 'Mix matte ceramics, linen, and wood to add texture without adding visual clutter.', 'Use two or three lamps at different heights instead of relying on one overhead light.'] },
+  { id: 'bedroom-reset', title: 'A Calmer Bedroom, One Small Change at a Time', category: 'Home Decor', room: 'Bedroom', image: 'bedroom', time: 5, intro: 'Use a few small design choices to make the end of the day feel calmer.', tips: ['Clear the bedside surface and keep only the items you use at night.', 'Layer breathable bedding with one easy-to-wash blanket.', 'Choose a warm reading lamp and curtains that suit how much morning light you like.'] },
+  { id: 'backyard-nook', title: 'Make a Backyard Nook You’ll Use All Summer', category: 'Home Improvement', room: 'Backyard', image: 'backyard', time: 6, intro: 'Turn an overlooked outdoor corner into a comfortable place to sit.', tips: ['Look for a spot with shade when you usually spend time outside.', 'Arrange two chairs around a small table and leave a clear walking route.', 'Group planters of different heights and pick plants suited to the available light.'] },
+  featured,
+]
+const guides: Article[] = [
+  { id: 'paint', title: 'How to Paint a Room Like a Pro', category: 'DIY Projects', room: 'Living Room', image: 'living', time: 7, intro: 'A weekend-friendly walkthrough for a cleaner, more even finish.', tips: ['Move furniture clear of the walls and protect the floor.', 'Clean the walls, patch small holes, and prime any repaired areas.', 'Cut in around edges, then roll in overlapping passes while the paint is still wet. Follow the label for drying and ventilation.'] },
+  { id: 'planning', title: 'Where to Start With a Home Renovation', category: 'Renovation', room: 'Kitchen', image: 'kitchen', time: 9, intro: 'Build a clear project plan before you choose a single finish.', tips: ['List what needs repair separately from what you would like to change.', 'Set a spending limit and reserve a portion for surprises.', 'Check local requirements early and schedule disruptive work before decorating.'] },
+  { id: 'budget', title: 'A Practical Guide to Renovating on a Budget', category: 'Home Improvement', room: 'Bathroom', image: 'bathroom', time: 8, intro: 'Make the most of your budget by working with what you already have.', tips: ['Keep functioning fixtures and layouts where possible.', 'Price materials and labor before making purchases.', 'Spend first on fixes that prevent further damage, then plan cosmetic upgrades in stages.'] },
+]
+const library = [...articles, ...guides]
+const rooms: { name: string; image: ImageKey }[] = [
+  { name: 'Kitchen', image: 'kitchen' }, { name: 'Bathroom', image: 'bathroom' }, { name: 'Bedroom', image: 'bedroom' }, { name: 'Living Room', image: 'living' }, { name: 'Backyard', image: 'backyard' },
+]
+const gallery: { title: string; image: ImageKey; story: Article }[] = [
+  { title: 'Warm, layered living', image: 'hero', story: articles[2] },
+  { title: 'Restful earth tones', image: 'bedroom', story: articles[3] },
+  { title: 'A little outdoor escape', image: 'backyard', story: articles[4] },
+]
+const info: Record<string, string> = {
+  About: 'SmartHouseRenovate is an independent editorial site for home improvement, thoughtful renovations, and rooms that feel like home. We publish ideas and educational guides, not contractor services.',
+  Contact: 'Questions about a story or ideas for a future guide? Reach the editorial team at',
+  'Privacy Policy': 'This preview does not store newsletter addresses or send email. Your search, filters, and form confirmation are kept only in the current page session.',
+  Terms: 'Our articles are for general information. Check product instructions and local requirements before beginning a project, and consult a qualified professional when needed.',
+}
+
+function Brand({ light = false }: { light?: boolean }) {
+  return <a href="#home" aria-label="SmartHouseRenovate home" className={`inline-flex min-h-11 shrink-0 items-center gap-2 sm:gap-2.5 ${light ? 'text-ivory' : 'text-forest'}`}>
+    <span className="grid size-8 place-items-center border border-current sm:size-9"><Icon name="logo" size={24} /></span>
+    <span className="font-display text-[19px] font-bold leading-none tracking-[-0.055em] sm:text-[23px]">SmartHouse<span className={light ? 'text-[#e1bc97]' : 'text-[#865e3d]'}>Renovate</span><span className="text-[15px]">.</span></span>
+  </a>
+}
+
+function Heading({ tag, title, text, center = false }: { tag: string; title: string; text?: string; center?: boolean }) {
+  return <div className={center ? 'text-center' : ''}>
+    <p className={eyebrow}>{tag}</p>
+    <h2 className={`${sectionTitle} mt-2.5`}>{title}</h2>
+    {text && <p className="mt-3 text-sm leading-7 text-muted sm:text-base">{text}</p>}
+  </div>
+}
+
+function ArticleCard({ article, open }: { article: Article; open: (article: Article) => void }) {
+  return <article className="group flex flex-col bg-white">
+    <button type="button" className="flex h-full w-full flex-col text-left" onClick={() => open(article)}>
+      <Photo image={article.image} className="aspect-[1.52] w-full" />
+      <div className="flex grow flex-col px-5 pt-5 pb-4 sm:px-6">
+        <p className={eyebrow}>{article.category}</p>
+        <h3 className="mt-2 font-display text-[24px] leading-[1.24] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">{article.title}</h3>
+        <p className="mt-2.5 pb-4 text-sm leading-6 text-muted">{article.intro}</p>
+        <div className="mt-auto flex items-center justify-between border-t border-rule pt-3 text-sm text-muted"><span>{article.time} min read</span><span className="text-forest"><Icon name="arrow" /></span></div>
+      </div>
+    </button>
+  </article>
+}
+
+type Overlay = { type: 'search' } | { type: 'article'; article: Article } | { type: 'info'; title: string }
+function Modal({ children, close, overlay }: { children: ReactNode; close: () => void; overlay: Overlay | null }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const active = Boolean(overlay)
+  useEffect(() => {
+    const node = dialog.current
+    if (active && node && !node.open) node.showModal()
+    if (!active && node?.open) node.close()
+  }, [active])
+  useEffect(() => {
+    if (overlay?.type === 'search') dialog.current?.querySelector<HTMLInputElement>('#site-search')?.focus()
+    if (overlay?.type === 'article') dialog.current?.querySelector<HTMLElement>('#dialog-title')?.focus()
+  }, [overlay])
+  return <dialog ref={dialog} aria-labelledby="dialog-title" onCancel={close} onClick={(e) => { if (e.target === e.currentTarget) close() }} className="fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-2rem)] max-w-[700px] overflow-auto border border-rule bg-ivory p-0 text-charcoal shadow-2xl backdrop:bg-deep/65">
+    <div className="relative p-6 sm:p-10">
+      <button type="button" onClick={close} aria-label="Close dialog" className="absolute top-3 right-3 grid size-11 place-items-center text-forest hover:bg-white"><Icon name="close" /></button>
+      {children}
+    </div>
+  </dialog>
+}
+
+export default function App() {
+  const [menu, setMenu] = useState(false)
+  const [overlay, setOverlay] = useState<Overlay | null>(null)
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<{ type: 'category' | 'room'; value: string } | null>(null)
+  const [all, setAll] = useState(false)
+  const [email, setEmail] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+  const open = (article: Article) => setOverlay({ type: 'article', article })
+  const search = () => { setQuery(''); setMenu(false); setOverlay({ type: 'search' }) }
+  const browse = (type: 'category' | 'room', value: string) => { setFilter({ type, value }); setAll(true); setMenu(false) }
+  const visible = filter ? library.filter((item) => item[filter.type] === filter.value) : all ? library : articles.slice(0, 3)
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
+  const results = terms.length ? library.filter((item) => terms.every((word) => `${item.title} ${item.category} ${item.room} ${item.intro}`.toLowerCase().includes(word))) : library.slice(0, 4)
+  const subscribe = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (email.trim()) { setSubmitted(true); setEmail('') }
+  }
+
+  return <div id="home">
+    <a className="sr-only z-50 bg-white p-3 text-forest focus:not-sr-only focus:absolute" href="#main">Skip to content</a>
+    <header className="relative z-10 border-b border-rule bg-ivory">
+      <div className={`${wrap} flex min-h-[77px] items-center justify-between gap-1 sm:gap-4 xl:gap-7`}>
+        <Brand />
+        <nav aria-label="Main navigation" className="hidden min-[1160px]:flex items-center gap-4 xl:gap-6">
+          <a href="#home" onClick={() => { setFilter(null); setAll(false) }} className="inline-flex min-h-11 items-center border-b border-forest text-sm font-semibold text-forest">Home</a>
+          {navigation.map((category) => <a key={category.label} href="#latest" onClick={() => browse('category', category.label)} className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4">{category.nav}</a>)}
+        </nav>
+        <div className="flex shrink-0 items-center">
+          <button type="button" onClick={search} aria-label="Search articles" className="flex min-h-11 min-w-11 items-center justify-center gap-2 text-sm font-semibold text-forest hover:bg-white min-[1160px]:pl-3 min-[1160px]:border-l min-[1160px]:border-rule"><Icon name="search" size={21} /><span className="hidden xl:inline">Search</span></button>
+          <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="mobile-menu" className="grid size-11 place-items-center text-forest hover:bg-white min-[1160px]:hidden"><Icon name={menu ? 'close' : 'menu'} /></button>
+        </div>
+      </div>
+      <nav id="mobile-menu" aria-label="Mobile navigation" hidden={!menu} className={`${wrap} border-t border-rule py-2 min-[1160px]:hidden`}>
+        <a href="#home" onClick={() => { setMenu(false); setAll(false); setFilter(null) }} className="flex min-h-11 items-center text-sm font-semibold text-forest">Home</a>
+        {navigation.map((category) => <a key={category.label} href="#latest" onClick={() => browse('category', category.label)} className="flex min-h-11 items-center text-sm text-forest">{category.nav}</a>)}
+      </nav>
+    </header>
+
+    <main id="main">
+      <section aria-labelledby="hero-title" className={`${wrap} pt-6 sm:pt-9`}>
+        <div className="grid bg-[#eeeae0] md:grid-cols-[0.81fr_1.19fr]">
+          <div className="flex flex-col items-start justify-center px-6 py-10 sm:px-10 md:px-9 lg:px-10 xl:pr-8 xl:pl-[60px]">
+            <p className={`${eyebrow} flex items-center gap-2.5`}><span className="h-px w-6 bg-beige" /> The Home Edit</p>
+            <h1 id="hero-title" className="mt-4 max-w-[560px] font-display text-[clamp(2.75rem,4.8vw,4.35rem)] leading-[1.03] tracking-[-0.057em] text-forest">Ideas to Make<br className="hidden xl:block" /> Your Home <span className="font-normal italic">Better</span></h1>
+            <p className="mt-5 max-w-[340px] text-[15px] leading-[1.8] text-muted sm:text-base">Practical projects, thoughtful renovations, and interiors worth coming home to.</p>
+            <a href="#categories" className={`${solid} mt-7`}>Explore Home Ideas <Icon name="arrow" size={18} /></a>
+          </div>
+          <figure className="relative">
+            <Photo image="hero" eager className="aspect-[1.42] h-full w-full md:aspect-auto md:min-h-[460px] xl:min-h-[493px]" />
+            <figcaption className="absolute right-0 bottom-0 flex items-center gap-2 bg-forest px-3.5 py-2.5 text-[12px] font-medium tracking-wide text-white"><span className="size-1.5 rounded-full bg-[#ddb48d]" /> The Living Room Edit</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="categories" className={`${wrap} scroll-mt-6 pt-[60px] pb-[66px]`}>
+        <Heading tag="Find your next project" title="Popular Categories" center />
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+          {categories.map((category) => <a key={category.label} href="#latest" onClick={() => browse('category', category.label)} className="group flex min-h-[117px] flex-col items-center justify-center gap-2.5 border border-rule bg-[#fbfaf7] px-2 py-3 text-center text-sm font-semibold text-forest transition-colors hover:border-beige hover:bg-white">
+            <span className="grid size-11 place-items-center rounded-full bg-[#eee8db] text-forest group-hover:bg-[#e8dfcd]"><Icon name={category.icon} size={23} /></span>{category.label}
+          </a>)}
+        </div>
+      </section>
+
+      <section className={`${wrap} pb-16 sm:pb-20`} aria-labelledby="featured-title">
+        <div className="grid border-t border-rule pt-9 md:grid-cols-[1.14fr_0.86fr]">
+          <Photo image={featured.image} className="aspect-[1.5] min-h-[230px] md:aspect-auto" />
+          <div className="flex min-h-[350px] flex-col items-start justify-center bg-[#ebe8dd] px-6 py-9 sm:px-10 lg:px-14">
+            <p className={eyebrow}>The Featured Story</p>
+            <h2 id="featured-title" className={`${sectionTitle} mt-3 max-w-[450px]`}>{featured.title}</h2>
+            <p className="mt-4 max-w-[370px] text-sm leading-7 text-muted sm:text-base">{featured.intro}</p>
+            <button type="button" className={`${textLink} mt-3`} onClick={() => open(featured)}>Read Article <Icon name="arrow" size={18} /></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="latest" className={`${wrap} scroll-mt-6 pb-16 sm:pb-20`}>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <Heading tag="Fresh from the blog" title={filter ? filter.value : 'Latest Articles'} />
+          <button type="button" className={textLink} onClick={() => { setAll(!all || Boolean(filter)); setFilter(null) }}>{all && !filter ? 'Show latest articles' : 'View all articles'} <Icon name="arrow" size={18} /></button>
+        </div>
+        {filter && <p className="mb-4 text-sm text-muted" role="status">{visible.length} {visible.length === 1 ? 'story' : 'stories'} in {filter.value}</p>}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visible.map((article) => <ArticleCard key={article.id} article={article} open={open} />)}</div>
+      </section>
+
+      <section className="border-y border-rule bg-[#efede4] py-14 sm:py-16">
+        <div className={wrap}>
+          <Heading tag="Room by room" title="Explore by Room" text="Good ideas for every corner of your home." center />
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {rooms.map((room) => <a key={room.name} href="#latest" onClick={() => browse('room', room.name)} className="group relative block bg-forest text-white">
+              <Photo image={room.image} className="aspect-[0.95] sm:aspect-[0.85]" />
+              <div className="absolute inset-x-0 bottom-0 flex min-h-12 items-center justify-between gap-1 bg-deep px-3 sm:px-4"><span className="font-display text-[17px] sm:text-xl">{room.name}</span><Icon name="up" size={16} /></div>
+            </a>)}
+          </div>
+        </div>
+      </section>
+
+      <section className={`${wrap} py-16 sm:py-20`}>
+        <Heading tag="Make it yourself" title="DIY Guides" text="Approachable tutorials and budget-smart tips to make your next project easier." />
+        <div className="mt-7 grid gap-4 md:grid-cols-3">
+          {guides.map((guide, index) => <button type="button" onClick={() => open(guide)} key={guide.id} className="group flex flex-col items-start border border-rule bg-[#fbfaf7] p-6 text-left transition-colors hover:border-beige hover:bg-white">
+            <span className="mb-5 grid size-11 place-items-center rounded-full bg-[#eee8db] text-forest"><Icon name={['diy', 'renovation', 'improvement'][index]} size={24} /></span>
+            <span className={eyebrow}>{['Step-by-step tutorial', 'Renovation tips', 'Budget ideas'][index]}</span>
+            <span className="mt-2 font-display text-[25px] leading-tight text-forest">{guide.title}</span>
+            <span className="mt-3 mb-4 text-sm leading-6 text-muted">{guide.intro}</span>
+            <span className="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-forest">Read the guide <Icon name="arrow" size={17} /></span>
+          </button>)}
+        </div>
+      </section>
+
+      <section className={`${wrap} pb-16 sm:pb-20`}>
+        <Heading tag="Spaces we love" title="Design Inspiration" text="A closer look at materials, colors, and details worth borrowing." />
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.45fr_1fr_1fr]">
+          {gallery.map((item, index) => <button key={item.title} type="button" onClick={() => open(item.story)} className={`group text-left ${index === 0 ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
+            <Photo image={item.image} className="aspect-[1.31] lg:aspect-auto lg:h-[275px]" />
+            <span className="flex min-h-12 items-center justify-between border-b border-rule text-sm font-semibold text-forest group-hover:border-beige">{item.title}<Icon name="up" size={17} /></span>
+          </button>)}
+        </div>
+      </section>
+
+      <div className={`${wrap} grid gap-8 pb-16 md:grid-cols-2 sm:pb-20`}>
+        <section className="border-t border-rule pt-7">
+          <Heading tag="Reader favorites" title="Popular Guides" />
+          <div className="mt-4">{[guides[1], featured, guides[2]].map((item, index) => <button type="button" key={item.id} onClick={() => open(item)} className="group flex min-h-14 w-full items-center gap-3 border-b border-rule py-3 text-left text-sm font-semibold text-forest hover:border-beige"><span className={eyebrow}>0{index + 1}</span><span className="grow">{item.title}</span><Icon name="arrow" size={18} /></button>)}</div>
+        </section>
+        <section className="bg-[#eeeae0] p-6 sm:p-9">
+          <Heading tag="Our editorial approach" title="Why Read Us?" />
+          <p className="mt-4 text-sm leading-7 text-muted sm:text-base">A better home doesn’t have to mean a bigger budget. We share practical ideas you can adapt to your home, your time, and your plans.</p>
+          <ul className="mt-4 space-y-2.5 text-sm font-medium text-forest">
+            {['Clear steps for projects of all sizes', 'Design ideas for homes people live in', 'Budget advice that starts with what you have'].map((item) => <li key={item} className="flex items-center gap-2"><Icon name="check" size={17} />{item}</li>)}
+          </ul>
+        </section>
+      </div>
+
+      <section aria-labelledby="newsletter-title" className="bg-forest py-11 text-ivory sm:py-13">
+        <div className={`${wrap} grid items-center gap-6 md:grid-cols-[1fr_0.9fr] lg:gap-16`}>
+          <div>
+            <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.19em] text-[#f0cfaa]"><Icon name="mail" size={17} /> The Sunday Edit</p>
+            <h2 id="newsletter-title" className="mt-2 font-display text-[36px] leading-tight tracking-[-0.035em] sm:text-[43px]">Good ideas, delivered.</h2>
+            <p className="mt-2 text-sm leading-6">A weekly note with projects to try, rooms to love, and ideas worth saving.</p>
+          </div>
+          <form onSubmit={subscribe}>
+            <label htmlFor="newsletter-email" className="mb-2 block text-sm font-medium">Email address</label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input id="newsletter-email" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => { setEmail(e.target.value); setSubmitted(false) }} className="min-h-12 min-w-0 flex-1 bg-ivory px-4 text-sm text-charcoal outline-offset-2 placeholder:text-muted focus-visible:outline-white" />
+              <button type="submit" className="min-h-12 bg-[#d9b38c] px-5 text-sm font-semibold text-deep hover:bg-[#edc9a3]">Subscribe <span className="sr-only">to newsletter preview</span></button>
+            </div>
+            <p role="status" className="mt-2 text-sm leading-5">{submitted ? 'Thanks for trying the preview. No email was saved or sent.' : 'Preview only. No emails are stored or sent.'}</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer className="bg-deep text-ivory">
+      <div className={`${wrap} grid gap-6 py-9 sm:grid-cols-[1fr_auto] sm:items-center`}>
+        <div><Brand light /><p className="mt-2 text-sm">Thoughtful ideas for a better home.</p></div>
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5">
+          {['About', 'Contact', 'Categories', 'Privacy Policy', 'Terms'].map((title) => title === 'Categories' ? <a key={title} href="#categories" className="inline-flex min-h-11 items-center text-sm hover:underline">Categories</a> : <button key={title} type="button" onClick={() => setOverlay({ type: 'info', title })} className="min-h-11 text-sm hover:underline">{title}</button>)}
+        </nav>
+        <p className="border-t border-white/25 pt-4 text-sm sm:col-span-2">© {new Date().getFullYear()} SmartHouseRenovate.com</p>
+      </div>
+    </footer>
+
+    <Modal overlay={overlay} close={() => setOverlay(null)}>
+      {overlay?.type === 'search' && <>
+        <p className={eyebrow}>Find inspiration</p>
+        <h2 id="dialog-title" className={`${sectionTitle} mt-2 pr-9`}>Search the blog</h2>
+        <label htmlFor="site-search" className="mt-5 block text-sm font-semibold text-forest">Search articles and guides</label>
+        <input id="site-search" type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Try kitchen or weekend DIY" className="mt-2 min-h-12 w-full border border-rule bg-white px-4 text-sm text-charcoal" />
+        <p role="status" className="mt-5 text-sm text-muted">{terms.length ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : 'Suggested stories'}</p>
+        {results.length ? <ul className="mt-2">{results.map((article) => <li key={article.id} className="border-t border-rule"><button type="button" onClick={() => open(article)} className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-sm font-semibold text-forest hover:underline">{article.title}<Icon name="arrow" size={17} /></button></li>)}</ul> : <p className="mt-3 text-sm text-forest">No matching stories. Try a room or a broader keyword.</p>}
+      </>}
+      {overlay?.type === 'article' && <article>
+        <p className={`${eyebrow} pr-8`}>{overlay.article.category} · {overlay.article.time} min read</p>
+        <h2 id="dialog-title" tabIndex={-1} className={`${sectionTitle} mt-2.5 pr-6`}>{overlay.article.title}</h2>
+        <p className="mt-4 leading-7 text-muted">{overlay.article.intro}</p>
+        <Photo key={overlay.article.image} image={overlay.article.image} className="mt-5 aspect-[1.9]" />
+        <h3 className="mt-5 font-display text-2xl text-forest">Where to start</h3>
+        <ol className="mt-3 list-decimal space-y-3 pl-6 text-[15px] leading-7 text-charcoal">{overlay.article.tips.map((tip) => <li key={tip}>{tip}</li>)}</ol>
+      </article>}
+      {overlay?.type === 'info' && <>
+        <p className={eyebrow}>SmartHouseRenovate</p>
+        <h2 id="dialog-title" className={`${sectionTitle} mt-2.5 pr-8`}>{overlay.title}</h2>
+        <p className="mt-4 leading-7 text-muted">{info[overlay.title]}{overlay.title === 'Contact' && <> <a className="font-semibold text-forest underline" href="mailto:hello@smarthouserenovate.com">hello@smarthouserenovate.com</a>.</>}</p>
+      </>}
+    </Modal>
+  </div>
+}
