@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
@@ -140,7 +142,7 @@ function Modal({ children, close, overlay }: { children: ReactNode; close: () =>
   </dialog>
 }
 
-export default function App() {
+export default function SmartHouseClient() {
   const [menu, setMenu] = useState(false)
   const [overlay, setOverlay] = useState<Overlay | null>(null)
   const [query, setQuery] = useState('')
