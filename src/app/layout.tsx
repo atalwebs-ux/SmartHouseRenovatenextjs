@@ -32,7 +32,9 @@ export const metadata: Metadata = {
   description:
     'Find approachable renovation advice, weekend DIY projects, and timeless interior design inspiration at SmartHouseRenovate.',
   icons: {
-    icon: '/favicon.png',
+    icon: '/logo.png',
+    shortcut: '/logo.png',
+    apple: '/logo.png',
   },
   openGraph: {
     title: 'SmartHouseRenovate | Ideas to Make Your Home Better',
