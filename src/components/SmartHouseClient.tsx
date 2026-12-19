@@ -189,7 +189,7 @@ export default function SmartHouseClient() {
         <section className="border-t border-rule bg-[#efede4] py-14 sm:py-16" aria-labelledby="renovation-heading">
           <div className={wrap}>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <Heading tag="Plan · Budget · Upgrade" title="Home Improvement & Renovation Ideas" text="Practical guidance on renovation planning, smart budgeting, essential repairs, and lasting upgrades." />
+              <Heading tag="Plan · Budget · Upgrade" title="Home Improvement & Renovation Ideas" text="Discover some of the most useful home decor ideas, budget-friendly home improvement tips, handy home repair techniques and home decor inspiration that will help you make a space you love." />
               <Link href="/category/renovation" className={textLink}>More Renovation <Icon name="arrow" size={18} /></Link>
             </div>
             <div className="mt-7 grid gap-6 md:grid-cols-3">
@@ -221,7 +221,7 @@ export default function SmartHouseClient() {
 
         <section id="smart-home" className={`${wrap} scroll-mt-6 py-14 sm:py-16`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <Heading tag="Smart Home & Technology" title="Make Your Home Smarter" text="Smart lighting, home security, everyday automation, smart devices, and energy efficiency made simple." />
+            <Heading tag="Smart Home & Technology" title="Home Improvement Ideas to Make Your Home Smarter" text="Discover smart lighting, home security, daily automation and energy-efficient gadgets. Learn some home remodeling tips and home decor ideas to make your home smarter, comfier and stylish." />
             <Link href="/category/smart-home" className={solid}>Explore Smart Home <Icon name="arrow" size={18} /></Link>
           </div>
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -249,7 +249,7 @@ export default function SmartHouseClient() {
         <section className="border-y border-rule bg-[#efede4] py-14 sm:py-16">
           <div className={wrap}>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <Heading tag="DIY Projects & Home Maintenance" title="Simple DIY Projects for Every Home" text="Beginner-friendly tutorials, home repair and maintenance guides, and step-by-step projects with the right tools and materials." />
+              <Heading tag="DIY Projects & Home Maintenance" title="Creative DIY Home Projects for Every Home" text="Explore beginner-friendly tutorials, simple repair ideas, and step-by-step DIY guides with the right tools and materials. Discover easy home improvement tips to make your space more functional, beautiful, and comfortable." />
               <Link href="/category/diy-projects" className={textLink}>More DIY Projects <Icon name="arrow" size={18} /></Link>
             </div>
             <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -279,7 +279,7 @@ export default function SmartHouseClient() {
 
         <section className={`${wrap} py-14 sm:py-16`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <Heading tag="Interior Design & Inspiration" title="Find Inspiration for Every Room" text="Explore thoughtful layouts, materials, and practical guides room by room." />
+            <Heading tag="Interior Design & Inspiration" title="Home Improvement Ideas To Inspire Each Room" text="Discover creative room decor, innovative materials and effective ideas for your home decor with room specific tips and hints." />
             <Link href="/category/home-decor" className={textLink}>More Home Decor <Icon name="arrow" size={18} /></Link>
           </div>
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -309,16 +309,16 @@ export default function SmartHouseClient() {
 
         <div className={`${wrap} grid gap-8 pb-14 md:grid-cols-2 sm:pb-16`}>
           <section className="bg-[#eeeae0] p-6 sm:p-9">
-            <Heading tag="Why SmartHouseRenovate?" title="Practical Ideas for Better Living" />
+            <Heading tag="Why Choose SmartHouseRenovate?" title="Home Improvement Made Easy and Attainable" />
             <p className="mt-4 text-sm leading-7 text-muted sm:text-base">
-              We make home improvement approachable with clear, research-backed guidance you can actually use—no matter your budget or experience level.
+              Whether you&apos;re a first-time homeowner or a seasoned expert, we have helpful, research-based information and ideas to make home improvement a breeze.
             </p>
             <ul className="mt-5 space-y-3 text-sm font-medium text-forest">
               {[
-                'Easy-to-understand information without technical jargon',
-                'Practical home improvement guidance for real homes',
-                'Research-based educational content you can trust',
-                'Useful ideas for different budgets and skill levels',
+                'Clear information presented at everyday level',
+                'Do-it-Yourself Home Improvement Advice for Everyday Places',
+                'Information that is reliable and based on research.',
+                'Creative ideas for any budget and ability',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <Icon name="check" size={17} />
@@ -350,12 +350,12 @@ export default function SmartHouseClient() {
           <div className={`${wrap} grid items-center gap-6 md:grid-cols-[1fr_0.9fr] lg:gap-16`}>
             <div>
               <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.19em] text-[#f0cfaa]">
-                <Icon name="mail" size={17} /> The Sunday Edit
+                <Icon name="mail" size={17} /> THE HOME EDIT
               </p>
               <h2 id="newsletter-title" className="mt-2 font-display text-[36px] leading-tight tracking-[-0.035em] sm:text-[43px]">
-                Good ideas, delivered.
+                Fresh Ideas, Delivered.
               </h2>
-              <p className="mt-2 text-sm leading-6">A weekly note with projects to try, rooms to love, and ideas worth saving.</p>
+              <p className="mt-2 text-sm leading-6">Get a weekly dose of home improvement tips, DIY projects, beautiful room inspiration, and creative ideas to make your home feel special.</p>
             </div>
             <form onSubmit={subscribe}>
               <label htmlFor="newsletter-email" className="mb-2 block text-sm font-medium">Email address</label>
