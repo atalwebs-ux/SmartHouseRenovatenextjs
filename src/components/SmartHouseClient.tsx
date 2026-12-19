@@ -192,35 +192,29 @@ export default function SmartHouseClient() {
               <Heading tag="Plan · Budget · Upgrade" title="Home Improvement & Renovation Ideas" text="Practical guidance on renovation planning, smart budgeting, essential repairs, and lasting upgrades." />
               <Link href="/category/renovation" className={textLink}>More Renovation <Icon name="arrow" size={18} /></Link>
             </div>
-            <div className="mt-7 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-              <article className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
-                <Link href={`/blog/${renovationFeature.id}`} className="flex h-full flex-col">
-                  <Photo image={renovationFeature.image} className="aspect-[1.75] w-full" />
-                  <div className="flex grow flex-col items-start p-6 sm:p-8">
-                    <p className={eyebrow}>{renovationFeature.category} · Planning &amp; Upgrades</p>
-                    <h3 id="renovation-heading" className="mt-2.5 font-display text-[26px] leading-[1.2] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4 sm:text-[32px]">
-                      {renovationFeature.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-7 text-muted sm:text-base">{renovationFeature.intro}</p>
-                    <p className="mt-4 text-xs font-medium text-muted">
-                      By <span className="text-forest">{renovationFeature.author}</span> · {renovationFeature.date}
-                    </p>
-                    <span className={`${textLink} mt-4`}>Read More <Icon name="arrow" size={18} /></span>
-                  </div>
-                </Link>
-              </article>
-              <div className="flex flex-col justify-between gap-4">
-                {[guides[1], guides[2], repairsGuide].map((item, idx) => (
-                  <Link key={item.id} href={`/blog/${item.id}`} className="group flex flex-1 flex-col justify-center border border-rule bg-[#fbfaf7] p-5 text-left transition-colors hover:border-beige hover:bg-white sm:p-6">
-                    <span className={eyebrow}>{['Renovation Planning', 'Budgeting', 'Repairs & Upgrades'][idx]}</span>
-                    <span className="mt-2 font-display text-[21px] leading-[1.25] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">
-                      {item.title}
-                    </span>
-                    <span className="mt-2 text-sm leading-6 text-muted">{item.intro}</span>
-                    <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-forest">Read More <Icon name="arrow" size={16} /></span>
+            <div className="mt-7 grid gap-6 md:grid-cols-3">
+              {[
+                { item: renovationFeature, tag: `${renovationFeature.category} · Plan` },
+                { item: guides[2], tag: `${guides[2].category} · Budget` },
+                { item: repairsGuide, tag: `${repairsGuide.category} · Upgrade` },
+              ].map(({ item, tag }, idx) => (
+                <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
+                  <Link href={`/blog/${item.id}`} className="flex h-full flex-col text-left">
+                    <Photo image={item.image} className="aspect-[1.45] w-full" />
+                    <div className="flex grow flex-col p-6">
+                      <p className={eyebrow}>{tag}</p>
+                      <h3 id={idx === 0 ? 'renovation-heading' : undefined} className="mt-2.5 font-display text-[23px] leading-[1.22] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2.5 pb-4 text-sm leading-6 text-muted">{item.intro}</p>
+                      <div className="mt-auto flex items-center justify-between border-t border-rule pt-3 text-xs font-medium text-muted">
+                        <span>By <span className="text-forest">{item.author}</span> · {item.date}</span>
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest">Read More <Icon name="arrow" size={16} /></span>
+                      </div>
+                    </div>
                   </Link>
-                ))}
-              </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
