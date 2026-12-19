@@ -32,11 +32,11 @@ export default function HammerCrackOverlay() {
 
       const fadeTimer = window.setTimeout(() => {
         setCracks((prev) => prev.map((c) => (c.id === id ? { ...c, fading: true } : c)))
-      }, 14200)
+      }, 4300)
 
       const removeTimer = window.setTimeout(() => {
         setCracks((prev) => prev.filter((c) => c.id !== id))
-      }, 15000)
+      }, 5000)
 
       timers.push(fadeTimer, removeTimer)
     }
