@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { Icon, solid } from '@/components/SiteShell'
+import { Icon } from '@/components/SiteShell'
+import { solid } from '@/components/styles'
 
 export default function ContactForm() {
   const [name, setName] = useState('')

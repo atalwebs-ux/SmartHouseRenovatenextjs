@@ -23,11 +23,13 @@ import {
   Photo,
   SiteFooter,
   SiteHeader,
+} from '@/components/SiteShell'
+import {
   eyebrow,
   solid,
   textLink,
   wrap,
-} from '@/components/SiteShell'
+} from '@/components/styles'
 
 function ArticleCard({ article }: { article: Article }) {
   return (

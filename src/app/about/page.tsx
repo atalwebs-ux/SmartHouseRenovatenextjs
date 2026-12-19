@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Icon, Photo, SiteFooter, SiteHeader, eyebrow, sectionTitle, solid, textLink, wrap } from '@/components/SiteShell'
+import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
+import { eyebrow, sectionTitle, solid, textLink, wrap } from '@/components/styles'
 
 export const metadata: Metadata = {
   title: 'About Us | SmartHouseRenovate',

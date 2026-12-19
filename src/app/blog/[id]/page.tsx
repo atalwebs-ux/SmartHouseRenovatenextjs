@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { categorySlug, getArticleById, uniqueLibrary } from '@/data/articles'
-import { Icon, Photo, SiteFooter, SiteHeader, eyebrow, sectionTitle, textLink, wrap } from '@/components/SiteShell'
+import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
+import { eyebrow, sectionTitle, textLink, wrap } from '@/components/styles'
 
 export function generateStaticParams() {
   return uniqueLibrary.map((article) => ({ id: article.id }))

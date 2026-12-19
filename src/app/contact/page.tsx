@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import ContactForm from '@/components/ContactForm'
-import { Icon, SiteFooter, SiteHeader, eyebrow, sectionTitle, wrap } from '@/components/SiteShell'
+import { Icon, SiteFooter, SiteHeader } from '@/components/SiteShell'
+import { eyebrow, sectionTitle, wrap } from '@/components/styles'
 
 export const metadata: Metadata = {
   title: 'Contact Us | SmartHouseRenovate',

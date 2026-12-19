@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { categories, getArticlesByCategorySlug, getCategoryBySlug } from '@/data/articles'
-import { Icon, Photo, SiteFooter, SiteHeader, eyebrow, sectionTitle, wrap } from '@/components/SiteShell'
+import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
+import { eyebrow, sectionTitle, wrap } from '@/components/styles'
 
 export function generateStaticParams() {
   return [{ slug: 'all' }, ...categories.map((c) => ({ slug: c.slug }))]
