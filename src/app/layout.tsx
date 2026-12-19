@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
+import HammerCrackOverlay from '@/components/HammerCrackOverlay'
 import './globals.css'
 
 const inter = localFont({
@@ -50,7 +51,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
-      <body className="font-sans">{children}</body>
+      <body className="relative font-sans">
+        <HammerCrackOverlay />
+        {children}
+      </body>
     </html>
   )
 }
