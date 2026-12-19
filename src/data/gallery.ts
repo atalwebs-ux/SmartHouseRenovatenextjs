@@ -356,5 +356,12 @@ export const galleryItems: GalleryItem[] = [
     "room": "Bedroom",
     "src": "https://images.unsplash.com/photo-1703782498522-f9c2b9c1bc25?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
     "alt": "a bed sitting under a window next to a night stand"
+  },
+  {
+    "id": "gal-51",
+    "category": "Home Decor",
+    "room": "Living Room",
+    "src": "https://images.unsplash.com/photo-1602872029708-84d970d3382b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+    "alt": "white and brown wooden table and chairs"
   }
 ]
