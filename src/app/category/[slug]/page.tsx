@@ -29,7 +29,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
-        <section className="border-b border-rule bg-[#eeeae0] py-12 sm:py-16">
+        <section className="border-b border-rule bg-[#eeeae0] py-10 sm:py-14">
           <div className={wrap}>
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
               <Link href="/" className="hover:text-forest hover:underline">Home</Link>

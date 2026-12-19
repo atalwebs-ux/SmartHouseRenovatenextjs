@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { imagery, navigation, uniqueLibrary, categorySlug, type ImageKey } from '@/data/articles'
 
-export const wrap = 'mx-auto w-full max-w-[1376px] px-5 sm:px-8 lg:px-14'
+export const wrap = 'mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12'
 export const eyebrow = 'text-[12px] font-semibold uppercase tracking-[0.19em] text-[#795438]'
 export const sectionTitle = 'font-display text-[34px] leading-[1.12] tracking-[-0.035em] text-forest sm:text-[43px]'
 export const solid = 'inline-flex min-h-12 items-center justify-center gap-3 bg-forest px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-deep'

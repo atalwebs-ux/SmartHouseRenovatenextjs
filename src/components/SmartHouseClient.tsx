@@ -116,7 +116,7 @@ export default function SmartHouseClient() {
           </div>
         </section>
 
-        <section id="categories" className={`${wrap} scroll-mt-6 pt-[60px] pb-[66px]`}>
+        <section id="categories" className={`${wrap} scroll-mt-6 py-14 sm:py-16`}>
           <Heading tag="Find your next project" title="Popular Categories" center />
           <div
             ref={catTrack}
@@ -148,7 +148,7 @@ export default function SmartHouseClient() {
           </div>
         </section>
 
-        <section className={`${wrap} pb-16 sm:pb-20`} aria-labelledby="featured-heading">
+        <section className={`${wrap} pb-14 sm:pb-16`} aria-labelledby="featured-heading">
           <div className="mb-7 border-t border-rule pt-9">
             <Heading tag="Featured Articles" title="Featured Home Ideas" />
           </div>
@@ -174,7 +174,7 @@ export default function SmartHouseClient() {
           </div>
         </section>
 
-        <section id="latest" className={`${wrap} scroll-mt-6 pb-16 sm:pb-20`}>
+        <section id="latest" className={`${wrap} scroll-mt-6 pb-14 sm:pb-16`}>
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <Heading tag="Fresh from the blog" title="Latest Articles" />
             <Link href="/category/all" className={textLink}>View All Articles <Icon name="arrow" size={18} /></Link>
@@ -219,7 +219,7 @@ export default function SmartHouseClient() {
           </div>
         </section>
 
-        <section id="smart-home" className={`${wrap} scroll-mt-6 py-16 sm:py-20`}>
+        <section id="smart-home" className={`${wrap} scroll-mt-6 py-14 sm:py-16`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Heading tag="Smart Home & Technology" title="Make Your Home Smarter" text="Smart lighting, home security, everyday automation, smart devices, and energy efficiency made simple." />
             <Link href="/category/smart-home" className={solid}>Explore Smart Home <Icon name="arrow" size={18} /></Link>
@@ -246,7 +246,7 @@ export default function SmartHouseClient() {
           </div>
         </section>
 
-        <section className="border-y border-rule bg-[#efede4] py-16 sm:py-20">
+        <section className="border-y border-rule bg-[#efede4] py-14 sm:py-16">
           <div className={wrap}>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <Heading tag="DIY Projects & Home Maintenance" title="Simple DIY Projects for Every Home" text="Beginner-friendly tutorials, home repair and maintenance guides, and step-by-step projects with the right tools and materials." />
@@ -277,7 +277,7 @@ export default function SmartHouseClient() {
           </div>
         </section>
 
-        <section className={`${wrap} py-16 sm:py-20`}>
+        <section className={`${wrap} py-14 sm:py-16`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Heading tag="Interior Design & Inspiration" title="Find Inspiration for Every Room" text="Explore thoughtful layouts, materials, and practical guides room by room." />
             <Link href="/category/home-decor" className={textLink}>More Home Decor <Icon name="arrow" size={18} /></Link>
@@ -307,7 +307,7 @@ export default function SmartHouseClient() {
           </div>
         </section>
 
-        <div className={`${wrap} grid gap-8 pb-16 md:grid-cols-2 sm:pb-20`}>
+        <div className={`${wrap} grid gap-8 pb-14 md:grid-cols-2 sm:pb-16`}>
           <section className="bg-[#eeeae0] p-6 sm:p-9">
             <Heading tag="Why SmartHouseRenovate?" title="Practical Ideas for Better Living" />
             <p className="mt-4 text-sm leading-7 text-muted sm:text-base">

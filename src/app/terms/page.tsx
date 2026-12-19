@@ -12,7 +12,7 @@ export default function TermsPage() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
-        <section className="border-b border-rule bg-[#eeeae0] py-12 sm:py-16">
+        <section className="border-b border-rule bg-[#eeeae0] py-10 sm:py-14">
           <div className={wrap}>
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
               <Link href="/" className="hover:text-forest hover:underline">Home</Link>
@@ -26,7 +26,7 @@ export default function TermsPage() {
         </section>
 
         <section className={`${wrap} py-12 sm:py-16`}>
-          <div className="mx-auto max-w-[820px] space-y-8 text-base leading-8 text-muted">
+          <div className="max-w-[820px] space-y-8 text-base leading-8 text-muted">
             <div>
               <h2 className="font-display text-[24px] text-forest">1. Informational Purpose Only</h2>
               <p className="mt-2">

@@ -40,7 +40,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
             <span className="truncate text-forest">{article.title}</span>
           </nav>
 
-          <div className="mx-auto max-w-[880px]">
+          <div className="max-w-[880px]">
             <Link href={`/category/${catSlug}`} className={`${eyebrow} inline-block hover:underline`}>
               {article.category} · {article.room}
             </Link>
