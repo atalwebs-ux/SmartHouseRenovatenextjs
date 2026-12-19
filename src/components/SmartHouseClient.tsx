@@ -336,33 +336,21 @@ export default function SmartHouseClient() {
         </div>
       </section>
 
-      <section className={`${wrap} pb-16 sm:pb-20`} aria-labelledby="featured-title">
+      <section className={`${wrap} pb-16 sm:pb-20`} aria-labelledby="featured-heading">
         <div className="mb-7 border-t border-rule pt-9">
           <Heading tag="Featured Articles" title="Featured Home Ideas" />
         </div>
-        <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
-          <article className="group flex flex-col bg-[#ebe8dd]">
-            <Photo image={featured.image} className="aspect-[1.6] w-full" />
-            <div className="flex grow flex-col items-start p-6 sm:p-8 lg:p-10">
-              <p className={eyebrow}>{featured.category}</p>
-              <h3 id="featured-title" className="mt-2.5 font-display text-[28px] leading-[1.18] tracking-[-0.025em] text-forest sm:text-[34px]">{featured.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-muted sm:text-base">{featured.intro}</p>
-              <p className="mt-4 text-xs font-medium text-muted">By <span className="text-forest">{featured.author}</span> · {featured.date}</p>
-              <button type="button" className={`${textLink} mt-4`} onClick={() => open(featured)}>Read More <Icon name="arrow" size={18} /></button>
+        <div className="grid gap-6 md:grid-cols-3">
+          {[featured, articles[0], articles[1]].map((item, idx) => <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
+            <Photo image={item.image} className="aspect-[1.38] w-full" />
+            <div className="flex grow flex-col items-start p-6 sm:p-7">
+              <p className={eyebrow}>{item.category}</p>
+              <h3 id={idx === 0 ? 'featured-heading' : undefined} className="mt-2.5 font-display text-[24px] leading-[1.2] tracking-[-0.02em] text-forest sm:text-[26px]">{item.title}</h3>
+              <p className="mt-3 text-sm leading-7 text-muted">{item.intro}</p>
+              <p className="mt-4 text-xs font-medium text-muted">By <span className="text-forest">{item.author}</span> · {item.date}</p>
+              <button type="button" className={`${textLink} mt-auto pt-4`} onClick={() => open(item)}>Read More <Icon name="arrow" size={18} /></button>
             </div>
-          </article>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-            {[articles[0], articles[1]].map((item) => <article key={item.id} className="group grid border border-rule bg-white sm:grid-cols-1 md:grid-cols-[0.95fr_1.25fr]">
-              <Photo image={item.image} className="aspect-[1.45] md:aspect-auto md:h-full" />
-              <div className="flex flex-col items-start p-5 sm:p-6">
-                <p className={eyebrow}>{item.category}</p>
-                <h3 className="mt-2 font-display text-[22px] leading-[1.24] text-forest">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{item.intro}</p>
-                <p className="mt-3 text-xs font-medium text-muted">By <span className="text-forest">{item.author}</span> · {item.date}</p>
-                <button type="button" className={`${textLink} mt-auto pt-3`} onClick={() => open(item)}>Read More <Icon name="arrow" size={16} /></button>
-              </div>
-            </article>)}
-          </div>
+          </article>)}
         </div>
       </section>
 
