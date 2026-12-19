@@ -98,12 +98,12 @@ export default function SmartHouseClient() {
         <section aria-labelledby="hero-title" className={`${wrap} pt-6 sm:pt-9`}>
           <div className="grid bg-[#eeeae0] md:grid-cols-[0.9fr_1.1fr]">
             <div className="flex flex-col items-start justify-center px-6 py-10 sm:px-10 md:px-9 lg:px-10 xl:pr-8 xl:pl-[60px]">
-              <p className={`${eyebrow} flex items-center gap-2.5`}><span className="h-px w-6 bg-beige" /> The Home Edit</p>
+              <p className={`${eyebrow} flex items-center gap-2.5`}><span className="h-px w-6 bg-beige" /> THE HOME EDIT</p>
               <h1 id="hero-title" className="mt-4 max-w-[560px] font-display text-[clamp(2.1rem,3.6vw,3.35rem)] leading-[1.08] tracking-[-0.04em] text-forest">
-                Transform Your Home with <span className="font-normal italic">Smart Ideas</span> &amp; Practical Solutions
+                Smart Home Improvement Ideas for Every Space
               </h1>
               <p className="mt-5 max-w-[430px] text-[15px] leading-[1.75] text-muted sm:text-base">
-                SmartHouseRenovate brings you approachable renovation advice, weekend DIY projects, and timeless interior design ideas for every room.
+                Discover simple home renovation tips, creative DIY projects, and fresh interior design ideas to make every corner of your home feel special.
               </p>
               <a href="#categories" className={`${solid} mt-7`}>Explore Home Ideas <Icon name="arrow" size={18} /></a>
             </div>
