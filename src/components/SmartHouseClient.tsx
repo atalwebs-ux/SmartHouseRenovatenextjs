@@ -159,18 +159,24 @@ export default function SmartHouseClient() {
   const catPaused = useRef(false)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setInterval(() => {
+    let rafId = 0
+    let last = 0
+    const step = (now: number) => {
       const node = catTrack.current
-      if (!node || catPaused.current) return
-      if (node.scrollWidth <= node.clientWidth + 2) return
-      const atEnd = node.scrollLeft + node.clientWidth >= node.scrollWidth - 4
-      if (atEnd) {
-        node.scrollTo({ left: 0, behavior: 'smooth' })
-      } else {
-        node.scrollBy({ left: 220, behavior: 'smooth' })
+      if (last && node && !catPaused.current) {
+        const half = node.scrollWidth / 2
+        if (half > node.clientWidth) {
+          node.scrollLeft += ((now - last) / 1000) * 38
+          if (node.scrollLeft >= half) {
+            node.scrollLeft -= half
+          }
+        }
       }
-    }, 2600)
-    return () => window.clearInterval(timer)
+      last = now
+      rafId = window.requestAnimationFrame(step)
+    }
+    rafId = window.requestAnimationFrame(step)
+    return () => window.cancelAnimationFrame(rafId)
   }, [])
   const open = (article: Article) => setOverlay({ type: 'article', article })
   const search = () => { setQuery(''); setMenu(false); setCatMenu(false); setOverlay({ type: 'search' }) }
@@ -246,11 +252,14 @@ export default function SmartHouseClient() {
           onBlur={() => { catPaused.current = false }}
           onTouchStart={() => { catPaused.current = true }}
           onTouchEnd={() => { catPaused.current = false }}
-          className="mt-7 flex gap-3 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] lg:gap-4 [&::-webkit-scrollbar]:hidden"
+          className="mt-7 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] lg:gap-4 [&::-webkit-scrollbar]:hidden"
         >
-          {categories.map((category) => <a key={category.label} href="#latest" onClick={() => browse('category', category.label)} className="group flex min-h-[117px] min-w-[168px] flex-1 shrink-0 flex-col items-center justify-center gap-2.5 border border-rule bg-[#fbfaf7] px-3 py-3 text-center text-sm font-semibold text-forest transition-colors hover:border-beige hover:bg-white sm:min-w-[200px]">
-            <span className="grid size-11 place-items-center rounded-full bg-[#eee8db] text-forest group-hover:bg-[#e8dfcd]"><Icon name={category.icon} size={23} /></span>{category.label}
-          </a>)}
+          {[...categories, ...categories].map((category, index) => {
+            const duplicate = index >= categories.length
+            return <a key={`${category.label}-${index}`} href="#latest" tabIndex={duplicate ? -1 : undefined} aria-hidden={duplicate || undefined} onClick={() => browse('category', category.label)} className="group flex min-h-[117px] w-[190px] shrink-0 flex-col items-center justify-center gap-2.5 border border-rule bg-[#fbfaf7] px-3 py-3 text-center text-sm font-semibold text-forest transition-colors hover:border-beige hover:bg-white sm:w-[240px]">
+              <span className="grid size-11 place-items-center rounded-full bg-[#eee8db] text-forest group-hover:bg-[#e8dfcd]"><Icon name={category.icon} size={23} /></span>{category.label}
+            </a>
+          })}
         </div>
       </section>
 
