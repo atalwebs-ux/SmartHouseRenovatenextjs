@@ -140,12 +140,9 @@ export function SiteFooter() {
     <div className={`${wrap} grid gap-6 py-9 sm:grid-cols-[1fr_auto] sm:items-center`}>
       <div><Brand light /><p className="mt-2 text-sm">Thoughtful Home Improvement Ideas for Better Living.</p></div>
       <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5">
-        <Link href="/gallery" className="inline-flex min-h-11 items-center text-sm hover:underline">Gallery</Link>
-        <Link href="/about" className="inline-flex min-h-11 items-center text-sm hover:underline">About</Link>
-        <Link href="/contact" className="inline-flex min-h-11 items-center text-sm hover:underline">Contact</Link>
+        <Link href="/" className="inline-flex min-h-11 items-center text-sm hover:underline">Home</Link>
         <Link href="/category/all" className="inline-flex min-h-11 items-center text-sm hover:underline">Categories</Link>
-        <Link href="/privacy-policy" className="inline-flex min-h-11 items-center text-sm hover:underline">Privacy Policy</Link>
-        <Link href="/terms" className="inline-flex min-h-11 items-center text-sm hover:underline">Terms &amp; Conditions</Link>
+        {pageLinks.map((item) => <Link key={item.href} href={item.href} className="inline-flex min-h-11 items-center text-sm hover:underline">{item.label}</Link>)}
       </nav>
       <p className="border-t border-white/25 pt-4 text-sm sm:col-span-2">© {new Date().getFullYear()} SmartHouseRenovate.com</p>
     </div>
