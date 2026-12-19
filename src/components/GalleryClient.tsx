@@ -1,27 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { imagery, type ImageKey } from '@/data/articles'
-import { Icon, Photo } from '@/components/SiteShell'
+import { galleryItems, type GalleryItem } from '@/data/gallery'
+import { Icon } from '@/components/SiteShell'
 import { eyebrow } from '@/components/styles'
-
-type GalleryItem = {
-  id: string
-  category: string
-  room: string
-  image: ImageKey
-}
-
-const galleryItems: GalleryItem[] = [
-  { id: 'gal-living-edit', category: 'Home Decor', room: 'Living Room', image: 'hero' },
-  { id: 'gal-kitchen-sage', category: 'Kitchen Remodeling', room: 'Kitchen', image: 'kitchen' },
-  { id: 'gal-kitchen-before-after', category: 'Renovation', room: 'Kitchen', image: 'renovation-before-after' },
-  { id: 'gal-entryway-bench', category: 'DIY Projects', room: 'Entryway', image: 'entryway' },
-  { id: 'gal-bathroom-stone', category: 'Renovation', room: 'Bathroom', image: 'bathroom' },
-  { id: 'gal-bedroom-calm', category: 'Smart Home', room: 'Bedroom', image: 'bedroom' },
-  { id: 'gal-living-arch', category: 'DIY Projects', room: 'Living Room', image: 'living' },
-  { id: 'gal-backyard-patio', category: 'Home Improvement', room: 'Backyard', image: 'backyard' },
-]
 
 const filterTabs = [
   'All',
@@ -66,26 +48,26 @@ export default function GalleryClient() {
       ].slice(0, 6)
     : []
 
-  const getSrc = (image: ImageKey) =>
-    image === 'renovation-before-after' ? '/editorial/renovation-before-after.jpg' : `/editorial/${image}.webp`
-
   return (
     <>
       <div className="mb-8 flex flex-wrap gap-2">
-        {filterTabs.map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setSelected(tab)}
-            className={`border px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
-              selected === tab
-                ? 'border-forest bg-forest text-white'
-                : 'border-rule bg-ivory text-forest hover:border-beige hover:bg-white'
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
+        {filterTabs.map((tab) => {
+          const count = tab === 'All' ? galleryItems.length : galleryItems.filter((item) => item.category === tab).length
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setSelected(tab)}
+              className={`border px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+                selected === tab
+                  ? 'border-forest bg-forest text-white'
+                  : 'border-rule bg-ivory text-forest hover:border-beige hover:bg-white'
+              }`}
+            >
+              {tab} ({count})
+            </button>
+          )
+        })}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -94,10 +76,17 @@ export default function GalleryClient() {
             key={item.id}
             type="button"
             onClick={() => openItem(item)}
-            aria-label={imagery[item.image]}
-            className="group relative block overflow-hidden border border-rule bg-white text-left transition-colors hover:border-beige"
+            aria-label={item.alt}
+            className="group relative block overflow-hidden border border-rule bg-[#e5dfd0] text-left transition-colors hover:border-beige"
           >
-            <Photo image={item.image} className="aspect-[1.28] w-full transition-transform duration-300 group-hover:scale-[1.03]" />
+            <div className="relative aspect-[1.28] w-full overflow-hidden">
+              <img
+                src={item.src}
+                alt={item.alt}
+                loading="lazy"
+                className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </div>
           </button>
         ))}
       </div>
@@ -127,8 +116,8 @@ export default function GalleryClient() {
               }`}
             >
               <img
-                src={getSrc(activeItem.image)}
-                alt={imagery[activeItem.image]}
+                src={activeItem.src}
+                alt={activeItem.alt}
                 style={{
                   transform: zoomed ? 'scale(2)' : 'scale(1)',
                   transformOrigin: `${origin.x}% ${origin.y}%`,
@@ -174,12 +163,14 @@ export default function GalleryClient() {
                       key={shot.id}
                       type="button"
                       onClick={() => openItem(shot)}
-                      aria-label={imagery[shot.image]}
-                      className={`group relative overflow-hidden border-2 transition-all ${
+                      aria-label={shot.alt}
+                      className={`group relative overflow-hidden border-2 bg-[#e5dfd0] transition-all ${
                         isCurrent ? 'border-forest ring-1 ring-forest' : 'border-rule opacity-80 hover:border-beige hover:opacity-100'
                       }`}
                     >
-                      <Photo image={shot.image} className="aspect-[1.2] w-full" />
+                      <div className="aspect-[1.2] w-full overflow-hidden">
+                        <img src={shot.src} alt={shot.alt} className="size-full object-cover" />
+                      </div>
                     </button>
                   )
                 })}
