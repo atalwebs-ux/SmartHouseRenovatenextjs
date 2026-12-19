@@ -5,7 +5,8 @@ import { eyebrow, sectionTitle, solid, textLink, wrap } from '@/components/style
 
 export const metadata: Metadata = {
   title: 'About Us | SmartHouseRenovate',
-  description: 'Learn about SmartHouseRenovate, our editorial mission, and how we create practical home improvement, DIY, and interior design guides.',
+  description:
+    'SmartHouseRenovate is an independent, inspirational and simple home improvement platform for DIY projects, home decorating, and practical upgrades.',
 }
 
 export default function AboutPage() {
@@ -20,10 +21,10 @@ export default function AboutPage() {
               <span aria-hidden="true">/</span>
               <span className="text-forest">About</span>
             </nav>
-            <p className={eyebrow}>About SmartHouseRenovate</p>
-            <h1 className={`${sectionTitle} mt-2 max-w-[740px]`}>Practical Home Ideas for Everyday Living</h1>
-            <p className="mt-4 max-w-[660px] text-base leading-8 text-muted">
-              SmartHouseRenovate is an independent editorial publication dedicated to approachable renovations, weekend DIY projects, smart home upgrades, and timeless interiors.
+            <p className={eyebrow}>ABOUT SMARTHOUSERENOVATE</p>
+            <h1 className={`${sectionTitle} mt-2 max-w-[740px]`}>Home Improvement Ideas for Daily Use</h1>
+            <p className="mt-4 max-w-[680px] text-base leading-8 text-muted">
+              SmartHouseRenovate is an independent, inspirational and simple home improvement platform. Learn about different ideas on home improvement, handy home decorating, fun do it yourself and brilliant home upgrades to make your living space beautiful and comfortable.
             </p>
           </div>
         </section>
@@ -33,15 +34,15 @@ export default function AboutPage() {
             <div className="space-y-5 text-base leading-8 text-charcoal">
               <h2 className="font-display text-[28px] text-forest sm:text-[32px]">Our Editorial Mission</h2>
               <p className="text-muted">
-                Improving your home shouldn’t require contractor jargon or an unlimited budget. We publish clear, step-by-step guides so homeowners and renters can plan smarter, avoid costly mistakes, and build spaces that feel good to live in.
+                We feel that all homes should be improved in a thoughtful way without getting bogged down in planning or spending a lot of money. We provide simple, easy-to-understand home improvement tips and advice for homeowners and renters to help them make better choices, avoid construction pitfalls, and build the home they want.
               </p>
               <h3 className="pt-2 font-display text-[22px] text-forest">What We Focus On</h3>
               <ul className="space-y-3 text-sm font-medium text-forest sm:text-base">
                 {[
-                  'Easy-to-understand renovation planning and realistic budgeting',
-                  'Beginner-friendly DIY tutorials with clear tool and material lists',
-                  'Practical smart home lighting, security, and energy-saving ideas',
-                  'Room-by-room design inspiration grounded in real, lived-in homes',
+                  'Anyone can plan home remodeling and it is affordable.',
+                  'fun Easy Do-it-Yourself projects, tips and guidance',
+                  'New home furniture and furnishings for comfort, safety and energy efficiency',
+                  'Home decorating ideas for all rooms and living areas',
                 ].map((point) => (
                   <li key={point} className="flex items-start gap-2.5">
                     <Icon name="check" size={18} />
@@ -50,8 +51,8 @@ export default function AboutPage() {
                 ))}
               </ul>
               <div className="flex flex-wrap gap-4 pt-3">
-                <Link href="/category/all" className={solid}>Browse All Guides <Icon name="arrow" size={18} /></Link>
-                <Link href="/contact" className={textLink}>Contact Our Team <Icon name="arrow" size={18} /></Link>
+                <Link href="/category/all" className={solid}>Explore Our Guides <Icon name="arrow" size={18} /></Link>
+                <Link href="/contact" className={textLink}>Get in Touch <Icon name="arrow" size={18} /></Link>
               </div>
             </div>
             <Photo image="hero" className="aspect-[1.25] w-full" />

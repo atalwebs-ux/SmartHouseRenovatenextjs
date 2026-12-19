@@ -137,7 +137,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return <footer className="bg-deep text-ivory">
     <div className={`${wrap} grid gap-6 py-9 sm:grid-cols-[1fr_auto] sm:items-center`}>
-      <div><Brand light /><p className="mt-2 text-sm">Thoughtful ideas for a better home.</p></div>
+      <div><Brand light /><p className="mt-2 text-sm">Thoughtful Home Improvement Ideas for Better Living.</p></div>
       <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5">
         <Link href="/about" className="inline-flex min-h-11 items-center text-sm hover:underline">About</Link>
         <Link href="/contact" className="inline-flex min-h-11 items-center text-sm hover:underline">Contact</Link>
