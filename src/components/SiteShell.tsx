@@ -44,8 +44,10 @@ export function Photo({ image, className = '', eager = false }: { image: ImageKe
 }
 
 export function Brand({ light = false }: { light?: boolean }) {
-  return <Link href="/" aria-label="SmartHouseRenovate home" className={`inline-flex min-h-11 shrink-0 items-center gap-2 sm:gap-2.5 ${light ? 'text-ivory' : 'text-forest'}`}>
-    <span className="grid size-8 place-items-center border border-current sm:size-9"><Icon name="logo" size={24} /></span>
+  return <Link href="/" aria-label="SmartHouseRenovate home" className={`inline-flex min-h-11 shrink-0 items-center gap-2.5 ${light ? 'text-ivory' : 'text-forest'}`}>
+    <span className={`grid size-9 place-items-center overflow-hidden sm:size-10 ${light ? 'rounded-sm bg-ivory p-0.5' : ''}`}>
+      <img src="/logo.png" alt="" className="size-full object-contain" />
+    </span>
     <span className="font-display text-[19px] font-bold leading-none tracking-[-0.055em] sm:text-[23px]">SmartHouse<span className={light ? 'text-[#e1bc97]' : 'text-[#865e3d]'}>Renovate</span><span className="text-[15px]">.</span></span>
   </Link>
 }
