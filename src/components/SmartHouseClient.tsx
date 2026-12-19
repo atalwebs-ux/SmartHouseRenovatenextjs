@@ -47,14 +47,16 @@ const imagery = {
   bedroom: 'Airy bedroom with olive linen and natural oak',
   living: 'Neutral living room with soft upholstery and an arched doorway',
   backyard: 'Leafy garden patio with limestone paving and inviting chairs',
+  'renovation-before-after': 'Before and after kitchen remodel with white cabinetry, pendant lights and island seating',
 }
 type ImageKey = keyof typeof imagery
 function Photo({ image, className = '', eager = false }: { image: ImageKey; className?: string; eager?: boolean }) {
   const [failed, setFailed] = useState<ImageKey | null>(null)
+  const src = image === 'renovation-before-after' ? '/editorial/renovation-before-after.jpg' : `/editorial/${image}.webp`
   return <div className={`relative overflow-hidden bg-[#e5dfd0] ${className}`}>
     {failed === image
       ? <div role="img" aria-label={imagery[image]} className="absolute inset-0 grid place-content-center justify-items-center gap-2 p-4 text-center text-sm text-forest"><Icon name="logo" size={33} />Image unavailable</div>
-      : <img className="absolute inset-0 size-full object-cover" src={`/editorial/${image}.webp`} alt={imagery[image]} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} onError={() => setFailed(image)} />}
+      : <img className="absolute inset-0 size-full object-cover" src={src} alt={imagery[image]} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} onError={() => setFailed(image)} />}
   </div>
 }
 
@@ -77,7 +79,81 @@ const guides: Article[] = [
   { id: 'planning', title: 'Where to Start With a Home Renovation', category: 'Renovation', room: 'Kitchen', image: 'kitchen', time: 9, author: 'Hannah Patel', date: 'Nov 19, 2026', intro: 'Build a clear project plan before you choose a single finish.', tips: ['List what needs repair separately from what you would like to change.', 'Set a spending limit and reserve a portion for surprises.', 'Check local requirements early and schedule disruptive work before decorating.'] },
   { id: 'budget', title: 'A Practical Guide to Renovating on a Budget', category: 'Home Improvement', room: 'Bathroom', image: 'bathroom', time: 8, author: 'Maya Lin', date: 'Nov 14, 2026', intro: 'Make the most of your budget by working with what you already have.', tips: ['Keep functioning fixtures and layouts where possible.', 'Price materials and labor before making purchases.', 'Spend first on fixes that prevent further damage, then plan cosmetic upgrades in stages.'] },
 ]
-const library = [...articles, ...guides]
+const renovationFeature: Article = {
+  id: 'kitchen-before-after',
+  title: 'Before & After: Planning a Complete Kitchen & Home Upgrade',
+  category: 'Renovation',
+  room: 'Kitchen',
+  image: 'renovation-before-after',
+  time: 10,
+  author: 'Hannah Patel',
+  date: 'Dec 11, 2026',
+  intro: 'See how smart layout planning, realistic budgeting, and targeted surface upgrades turn an outdated space into a bright, functional heart of the home.',
+  tips: ['Audit wiring, plumbing, and subfloors before ordering cabinets or finishes.', 'Keep major appliance and sink locations where possible to stretch your renovation budget.', 'Balance statement lighting with durable counters and timeless cabinetry.'],
+}
+const repairsGuide: Article = {
+  id: 'repairs-upgrades',
+  title: 'Essential Home Repairs & Upgrades Before You Remodel',
+  category: 'Home Improvement',
+  room: 'Living Room',
+  image: 'entryway',
+  time: 6,
+  author: 'Daniel Brooks',
+  date: 'Nov 10, 2026',
+  intro: 'Tackle moisture, insulation, and structural maintenance first so cosmetic upgrades last longer.',
+  tips: ['Inspect caulk, flashing, and weatherstripping before painting or laying new flooring.', 'Prioritize electrical capacity and ventilation upgrades in kitchens and baths.', 'Create a phased checklist separating urgent repairs from wish-list upgrades.'],
+}
+const smartHomeArticles: Article[] = [
+  {
+    id: 'smart-lighting',
+    title: 'Smart Lighting Scenes That Adapt to Your Day',
+    category: 'Smart Home',
+    room: 'Living Room',
+    image: 'living',
+    time: 5,
+    author: 'Clara Bennett',
+    date: 'Dec 9, 2026',
+    intro: 'Use dimmers, warm-to-cool bulbs, and simple schedules to cut glare and save energy.',
+    tips: ['Start with smart dimmers in main living spaces rather than replacing every bulb.', 'Set warm evening scenes to wind down and bright daylight presets for tasks.', 'Pair hallway motion sensors with low nightlight levels for safety.'],
+  },
+  {
+    id: 'home-security',
+    title: 'Practical Smart Home Security Without the Clutter',
+    category: 'Smart Home',
+    room: 'Entryway',
+    image: 'entryway',
+    time: 6,
+    author: 'Daniel Brooks',
+    date: 'Dec 6, 2026',
+    intro: 'Smart locks, video doorbells, and entry sensors that work reliably for everyday routines.',
+    tips: ['Choose a smart deadbolt with a physical key backup for peace of mind.', 'Position entryway cameras for clear package and porch coverage without blind spots.', 'Enable two-factor authentication and keep device firmware updated.'],
+  },
+  {
+    id: 'home-automation',
+    title: 'Everyday Automation & Smart Devices Worth Setting Up',
+    category: 'Smart Home',
+    room: 'Kitchen',
+    image: 'kitchen',
+    time: 6,
+    author: 'Maya Lin',
+    date: 'Dec 3, 2026',
+    intro: 'Connect lights, shades, and routines so your home responds quietly in the background.',
+    tips: ['Stick to one ecosystem or Matter-compatible hubs so devices stay reliable.', 'Automate repetitive tasks like porch lights at dusk and away-mode shutoffs.', 'Keep manual wall switches intuitive for guests and family members.'],
+  },
+  {
+    id: 'energy-efficiency',
+    title: 'Smart Thermostats & Energy Efficiency Upgrades',
+    category: 'Smart Home',
+    room: 'Bedroom',
+    image: 'bedroom',
+    time: 7,
+    author: 'Hannah Patel',
+    date: 'Nov 29, 2026',
+    intro: 'Trim heating and cooling waste with smart thermostats, room sensors, and energy monitors.',
+    tips: ['Use room sensors so bedrooms stay comfortable overnight without overheating the whole house.', 'Pair smart plugs with standby electronics to eliminate phantom power draw.', 'Track monthly usage trends before and after sealing drafts.'],
+  },
+]
+const library = [...articles, ...guides, renovationFeature, repairsGuide, ...smartHomeArticles]
 const rooms: { name: string; image: ImageKey }[] = [
   { name: 'Kitchen', image: 'kitchen' }, { name: 'Bathroom', image: 'bathroom' }, { name: 'Bedroom', image: 'bedroom' }, { name: 'Living Room', image: 'living' }, { name: 'Backyard', image: 'backyard' },
 ]
@@ -300,6 +376,52 @@ export default function SmartHouseClient() {
         </div>
         {filter && <p className="mb-4 text-sm text-muted" role="status">{visible.length} {visible.length === 1 ? 'story' : 'stories'} in {filter.value}</p>}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visible.map((article) => <ArticleCard key={article.id} article={article} open={open} />)}</div>
+      </section>
+
+      <section className="border-t border-rule bg-[#efede4] py-14 sm:py-16" aria-labelledby="renovation-heading">
+        <div className={wrap}>
+          <Heading tag="Plan · Budget · Upgrade" title="Home Improvement & Renovation Ideas" text="Practical guidance on renovation planning, smart budgeting, essential repairs, and lasting upgrades." />
+          <div className="mt-7 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+            <article className="flex flex-col border border-rule bg-white">
+              <Photo image={renovationFeature.image} className="aspect-[1.75] w-full" />
+              <div className="flex grow flex-col items-start p-6 sm:p-8">
+                <p className={eyebrow}>{renovationFeature.category} · Planning &amp; Upgrades</p>
+                <h3 id="renovation-heading" className="mt-2.5 font-display text-[26px] leading-[1.2] text-forest sm:text-[32px]">{renovationFeature.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-muted sm:text-base">{renovationFeature.intro}</p>
+                <p className="mt-4 text-xs font-medium text-muted">By <span className="text-forest">{renovationFeature.author}</span> · {renovationFeature.date}</p>
+                <button type="button" className={`${textLink} mt-4`} onClick={() => open(renovationFeature)}>Read More <Icon name="arrow" size={18} /></button>
+              </div>
+            </article>
+            <div className="flex flex-col justify-between gap-4">
+              {[guides[1], guides[2], repairsGuide].map((item, idx) => <button key={item.id} type="button" onClick={() => open(item)} className="group flex flex-1 flex-col justify-center border border-rule bg-[#fbfaf7] p-5 text-left transition-colors hover:border-beige hover:bg-white sm:p-6">
+                <span className={eyebrow}>{['Renovation Planning', 'Budgeting', 'Repairs & Upgrades'][idx]}</span>
+                <span className="mt-2 font-display text-[21px] leading-[1.25] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">{item.title}</span>
+                <span className="mt-2 text-sm leading-6 text-muted">{item.intro}</span>
+                <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-forest">Read More <Icon name="arrow" size={16} /></span>
+              </button>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="smart-home" className={`${wrap} scroll-mt-6 py-16 sm:py-20`}>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <Heading tag="Smart Home & Technology" title="Make Your Home Smarter" text="Smart lighting, home security, everyday automation, smart devices, and energy efficiency made simple." />
+          <a href="#latest" onClick={() => browse('category', 'Smart Home')} className={solid}>Explore Smart Home <Icon name="arrow" size={18} /></a>
+        </div>
+        <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {smartHomeArticles.map((item) => <article key={item.id} className="group flex flex-col border border-rule bg-white">
+            <button type="button" onClick={() => open(item)} className="flex h-full w-full flex-col text-left">
+              <Photo image={item.image} className="aspect-[1.45] w-full" />
+              <div className="flex grow flex-col p-5">
+                <p className={eyebrow}>{item.category}</p>
+                <h3 className="mt-2 font-display text-[20px] leading-[1.26] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">{item.title}</h3>
+                <p className="mt-2 pb-3 text-sm leading-6 text-muted">{item.intro}</p>
+                <div className="mt-auto flex items-center justify-between border-t border-rule pt-3 text-xs font-medium text-muted"><span>{item.date}</span><span className="inline-flex items-center gap-1 text-sm font-semibold text-forest">Read <Icon name="arrow" size={15} /></span></div>
+              </div>
+            </button>
+          </article>)}
+        </div>
       </section>
 
       <section className="border-y border-rule bg-[#efede4] py-14 sm:py-16">
