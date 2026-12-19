@@ -15,15 +15,44 @@ export type BlogSeo = {
   ogTitle?: string
   ogDescription?: string
   ogImage?: string
+  robots?: string
   noIndex?: boolean
-  schemaType?: 'BlogPosting' | 'Article' | 'HowTo' | 'NewsArticle'
+  schemaType?: 'BlogPosting' | 'Article' | 'HowTo' | 'NewsArticle' | 'TechArticle' | 'FAQPage'
   customSchema?: string
+}
+
+export type BlogSection = {
+  heading: string
+  paragraphs: string
+  takeaway?: string
+  quote?: string
 }
 
 export type CmsBlog = Omit<Article, 'image'> & {
   image: string
+  imageAlt?: string
+  imageCaption?: string
+  authorRole?: string
+  updatedDate?: string
+  featured?: boolean
+  tags?: string[]
+  bodyHtml?: string
+  sections?: BlogSection[]
   body?: string
   seo?: BlogSeo
+}
+
+export type GlobalSeoConfig = {
+  siteName: string
+  titleTemplate: string
+  defaultTitle: string
+  defaultDescription: string
+  baseUrl: string
+  defaultOgImage: string
+  twitterHandle: string
+  robotsDirective: string
+  gscCode: string
+  ga4Id: string
 }
 
 export type CmsCategory = {
@@ -57,6 +86,7 @@ export type CmsData = {
   categories: CmsCategory[]
   gallery: CmsGalleryItem[]
   pages: PageSeoConfig[]
+  globalSeo?: GlobalSeoConfig
 }
 
 const DATA_DIR = path.join(process.cwd(), 'data')
@@ -190,10 +220,27 @@ const defaultPages: PageSeoConfig[] = [
   },
 ]
 
+const defaultGlobalSeo: GlobalSeoConfig = {
+  siteName: 'SmartHouseRenovate',
+  titleTemplate: '%s | SmartHouseRenovate',
+  defaultTitle: 'SmartHouseRenovate | Home Improvement, DIY & Design Ideas',
+  defaultDescription:
+    'Discover simple home renovation tips, creative DIY projects, and fresh interior design ideas to make every corner of your home feel special.',
+  baseUrl: 'https://smarthouserenovate.com',
+  defaultOgImage: 'https://smarthouserenovate.com/editorial/hero.webp',
+  twitterHandle: '@smarthousereno',
+  robotsDirective: 'index, follow',
+  gscCode: '',
+  ga4Id: '',
+}
+
 function buildDefaultData(): CmsData {
   return {
     blogs: defaultArticles.map((a) => ({
       ...a,
+      authorRole: 'Home Improvement Editor',
+      updatedDate: a.date,
+      tags: [a.category, a.room],
       seo: {
         seoTitle: `${a.title} | SmartHouseRenovate`,
         seoDescription: a.intro,
@@ -201,6 +248,7 @@ function buildDefaultData(): CmsData {
         canonicalUrl: `https://smarthouserenovate.com/blog/${a.id}`,
         ogTitle: a.title,
         ogDescription: a.intro,
+        robots: 'index, follow',
         noIndex: false,
         schemaType: 'BlogPosting',
       },
@@ -213,6 +261,7 @@ function buildDefaultData(): CmsData {
     })),
     gallery: defaultGallery.map((g) => ({ ...g, relatedImages: [] })),
     pages: defaultPages,
+    globalSeo: defaultGlobalSeo,
   }
 }
 
@@ -227,6 +276,7 @@ export function readCmsData(): CmsData {
         categories: Array.isArray(parsed.categories) ? parsed.categories : defaults.categories,
         gallery: Array.isArray(parsed.gallery) ? parsed.gallery : defaults.gallery,
         pages: Array.isArray(parsed.pages) ? parsed.pages : defaults.pages,
+        globalSeo: parsed.globalSeo ?? defaults.globalSeo,
       }
     }
   } catch {

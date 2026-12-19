@@ -17,6 +17,7 @@ export async function PUT(request: Request) {
       categories: Array.isArray(body.categories) ? body.categories : current.categories,
       gallery: Array.isArray(body.gallery) ? body.gallery : current.gallery,
       pages: Array.isArray(body.pages) ? body.pages : current.pages,
+      globalSeo: body.globalSeo ?? current.globalSeo,
     }
     const saved = writeCmsData(next)
     return NextResponse.json({ ok: true, persisted: saved, data: next })

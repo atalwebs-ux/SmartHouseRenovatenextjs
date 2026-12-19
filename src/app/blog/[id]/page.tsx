@@ -61,22 +61,79 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
             </h1>
             <p className="mt-4 text-base leading-8 text-muted sm:text-lg">{article.intro}</p>
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-rule py-3 text-sm text-muted">
-              <span>By <strong className="font-semibold text-forest">{article.author}</strong></span>
+              <span>
+                By <strong className="font-semibold text-forest">{article.author}</strong>
+                {article.authorRole ? ` (${article.authorRole})` : ''}
+              </span>
               <span aria-hidden="true">·</span>
               <span>{article.date}</span>
+              {article.updatedDate && article.updatedDate !== article.date && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>Updated {article.updatedDate}</span>
+                </>
+              )}
               <span aria-hidden="true">·</span>
               <span>{article.time} min read</span>
             </div>
 
-            <Photo image={article.image} alt={article.title} eager className="mt-7 aspect-[1.75] w-full" />
+            {article.tags && article.tags.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {article.tags.map((tag) => (
+                  <span key={tag} className="border border-rule bg-[#eeeae0] px-2.5 py-1 text-xs font-semibold text-forest">
+                    # {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <figure className="mt-7">
+              <Photo image={article.image} alt={article.imageAlt || article.title} eager className="aspect-[1.75] w-full" />
+              {article.imageCaption && (
+                <figcaption className="mt-2 text-xs text-muted">{article.imageCaption}</figcaption>
+              )}
+            </figure>
 
             <div className="mt-9 space-y-6">
-              <h2 className="font-display text-[26px] text-forest sm:text-[30px]">Step-by-Step Guide</h2>
-              <ol className="list-decimal space-y-4 pl-6 text-base leading-8 text-charcoal">
-                {article.tips.map((tip) => (
-                  <li key={tip} className="pl-1">{tip}</li>
-                ))}
-              </ol>
+              {article.bodyHtml ? (
+                <div
+                  className="space-y-4 text-base leading-8 text-charcoal [&_blockquote]:border-l-2 [&_blockquote]:border-beige [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-6 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:text-forest [&_h3]:mt-5 [&_h3]:font-display [&_h3]:text-[22px] [&_h3]:text-forest [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
+                  dangerouslySetInnerHTML={{ __html: article.bodyHtml }}
+                />
+              ) : null}
+
+              {article.sections && article.sections.length > 0 && (
+                <div className="space-y-6">
+                  {article.sections.map((sec, idx) => (
+                    <section key={idx} className="space-y-3">
+                      {sec.heading && <h2 className="font-display text-[26px] text-forest sm:text-[30px]">{sec.heading}</h2>}
+                      {sec.paragraphs && <p className="text-base leading-8 text-charcoal">{sec.paragraphs}</p>}
+                      {sec.takeaway && (
+                        <div className="border border-rule bg-[#eeeae0] p-5">
+                          <p className={eyebrow}>Key Takeaway</p>
+                          <p className="mt-1.5 text-sm leading-7 text-forest">{sec.takeaway}</p>
+                        </div>
+                      )}
+                      {sec.quote && (
+                        <blockquote className="border-l-2 border-beige pl-4 text-base italic text-muted">
+                          {sec.quote}
+                        </blockquote>
+                      )}
+                    </section>
+                  ))}
+                </div>
+              )}
+
+              {article.tips.length > 0 && (
+                <>
+                  <h2 className="font-display text-[26px] text-forest sm:text-[30px]">Step-by-Step Guide</h2>
+                  <ol className="list-decimal space-y-4 pl-6 text-base leading-8 text-charcoal">
+                    {article.tips.map((tip) => (
+                      <li key={tip} className="pl-1">{tip}</li>
+                    ))}
+                  </ol>
+                </>
+              )}
 
               <div className="border border-rule bg-[#eeeae0] p-6 sm:p-8">
                 <p className={eyebrow}>Practical Takeaway</p>
