@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { categorySlug } from '@/data/articles'
-import { buildBlogSchema, readCmsData } from '@/lib/cms'
+import { buildBlogSchemas, readCmsData } from '@/lib/cms'
 import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, textLink, wrap } from '@/components/styles'
 
@@ -36,13 +36,15 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
   const catSlug = categorySlug(article.category)
   const related = cms.blogs.filter((item) => item.category === article.category && item.id !== article.id)
   const moreStories = related.length >= 2 ? related.slice(0, 3) : cms.blogs.filter((item) => item.id !== article.id).slice(0, 3)
-  const schemaJson = JSON.stringify(buildBlogSchema(article))
+  const schemas = buildBlogSchemas(article)
 
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schemaJson }} />
+        {schemas.map((s, idx) => (
+          <script key={idx} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />
+        ))}
         <article className={`${wrap} py-10 sm:py-14`}>
           <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
             <Link href="/" className="hover:text-forest hover:underline">Home</Link>

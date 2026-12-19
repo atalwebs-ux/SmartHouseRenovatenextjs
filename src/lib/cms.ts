@@ -18,7 +18,9 @@ export type BlogSeo = {
   robots?: string
   noIndex?: boolean
   schemaType?: 'BlogPosting' | 'Article' | 'HowTo' | 'NewsArticle' | 'TechArticle' | 'FAQPage'
+  schemaTypes?: string[]
   customSchema?: string
+  extraSchemas?: string[]
 }
 
 export type BlogSection = {
@@ -78,7 +80,9 @@ export type PageSeoConfig = {
   canonicalUrl: string
   noIndex: boolean
   schemaType: string
+  schemaTypes?: string[]
   customSchema: string
+  extraSchemas?: string[]
 }
 
 export type CmsData = {
@@ -301,27 +305,70 @@ export function getPageSeo(pagePath: string): PageSeoConfig | undefined {
 }
 
 export function buildBlogSchema(blog: CmsBlog): Record<string, unknown> {
+  return buildBlogSchemas(blog)[0]
+}
+
+export function buildBlogSchemas(blog: CmsBlog): Record<string, unknown>[] {
+  const types = blog.seo?.schemaTypes?.length
+    ? blog.seo.schemaTypes
+    : [blog.seo?.schemaType || 'BlogPosting']
+
+  const list: Record<string, unknown>[] = types.map((t) => {
+    if (t === 'BreadcrumbList') {
+      return {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://smarthouserenovate.com/' },
+          { '@type': 'ListItem', position: 2, name: blog.category },
+          { '@type': 'ListItem', position: 3, name: blog.title },
+        ],
+      }
+    }
+    if (t === 'HowTo') {
+      return {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        name: blog.seo?.seoTitle || blog.title,
+        description: blog.seo?.seoDescription || blog.intro,
+        step: blog.tips.map((tip, i) => ({
+          '@type': 'HowToStep',
+          position: i + 1,
+          text: tip,
+        })),
+      }
+    }
+    return {
+      '@context': 'https://schema.org',
+      '@type': t,
+      headline: blog.seo?.seoTitle || blog.title,
+      description: blog.seo?.seoDescription || blog.intro,
+      keywords: blog.seo?.seoKeywords,
+      author: { '@type': 'Person', name: blog.author },
+      datePublished: blog.date,
+      dateModified: blog.updatedDate || blog.date,
+      articleSection: blog.category,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': blog.seo?.canonicalUrl || `https://smarthouserenovate.com/blog/${blog.id}`,
+      },
+    }
+  })
+
   if (blog.seo?.customSchema?.trim()) {
     try {
-      return JSON.parse(blog.seo.customSchema) as Record<string, unknown>
+      list.push(JSON.parse(blog.seo.customSchema) as Record<string, unknown>)
     } catch {
-      // Fall back to auto schema if custom JSON is invalid
+      // ignore invalid JSON
     }
   }
-  return {
-    '@context': 'https://schema.org',
-    '@type': blog.seo?.schemaType || 'BlogPosting',
-    headline: blog.seo?.seoTitle || blog.title,
-    description: blog.seo?.seoDescription || blog.intro,
-    author: {
-      '@type': 'Person',
-      name: blog.author,
-    },
-    datePublished: blog.date,
-    articleSection: blog.category,
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': blog.seo?.canonicalUrl || `https://smarthouserenovate.com/blog/${blog.id}`,
-    },
+  for (const extra of blog.seo?.extraSchemas || []) {
+    if (!extra.trim()) continue
+    try {
+      list.push(JSON.parse(extra) as Record<string, unknown>)
+    } catch {
+      // ignore invalid JSON
+    }
   }
+  return list
 }

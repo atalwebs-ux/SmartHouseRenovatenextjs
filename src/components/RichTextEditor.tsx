@@ -1,0 +1,93 @@
+'use client'
+
+import { CKEditor } from '@ckeditor/ckeditor5-react'
+import {
+  BlockQuote,
+  Bold,
+  ClassicEditor,
+  Code,
+  CodeBlock,
+  Essentials,
+  Heading,
+  HorizontalLine,
+  Italic,
+  Link,
+  List,
+  Paragraph,
+  Strikethrough,
+  Table,
+  TableToolbar,
+  Underline,
+} from 'ckeditor5'
+import 'ckeditor5/ckeditor5.css'
+
+type Props = {
+  value: string
+  onChange: (html: string) => void
+}
+
+export default function RichTextEditor({ value, onChange }: Props) {
+  return (
+    <div className="ckeditor-wrap [&_.ck-editor__editable]:min-h-[300px] [&_.ck-editor__editable]:bg-white [&_.ck-editor__editable]:text-sm [&_.ck-editor__editable]:leading-7 [&_.ck-editor__editable]:text-charcoal">
+      <CKEditor
+        editor={ClassicEditor}
+        data={value}
+        config={{
+          licenseKey: 'GPL',
+          plugins: [
+            Essentials,
+            Paragraph,
+            Heading,
+            Bold,
+            Italic,
+            Underline,
+            Strikethrough,
+            Code,
+            Link,
+            List,
+            BlockQuote,
+            Table,
+            TableToolbar,
+            CodeBlock,
+            HorizontalLine,
+          ],
+          toolbar: [
+            'heading',
+            '|',
+            'bold',
+            'italic',
+            'underline',
+            'strikethrough',
+            'code',
+            '|',
+            'link',
+            'bulletedList',
+            'numberedList',
+            '|',
+            'insertTable',
+            'blockQuote',
+            'codeBlock',
+            'horizontalLine',
+            '|',
+            'undo',
+            'redo',
+          ],
+          heading: {
+            options: [
+              { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+              { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+              { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' },
+              { model: 'heading4', view: 'h4', title: 'Heading 4', class: 'ck-heading_heading4' },
+            ],
+          },
+          table: {
+            contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'],
+          },
+        }}
+        onChange={(_event, editor) => {
+          onChange(editor.getData())
+        }}
+      />
+    </div>
+  )
+}

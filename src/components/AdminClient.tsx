@@ -1,7 +1,8 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type {
   BlogSection,
   CmsBlog,
@@ -14,6 +15,14 @@ import type {
 import { categorySlug } from '@/data/articles'
 import { Brand, Icon } from '@/components/SiteShell'
 import { eyebrow, solid, wrap } from '@/components/styles'
+
+const RichTextEditor = dynamic(() => import('@/components/RichTextEditor'), {
+  ssr: false,
+  loading: () => <div className="min-h-[300px] border border-rule bg-ivory p-4 text-sm text-muted">Loading CKEditor 5...</div>,
+})
+
+const blogSchemaOptions = ['BlogPosting', 'Article', 'HowTo', 'NewsArticle', 'TechArticle', 'FAQPage', 'BreadcrumbList'] as const
+const pageSchemaOptions = ['WebSite', 'WebPage', 'ImageGallery', 'AboutPage', 'ContactPage', 'Organization', 'BreadcrumbList'] as const
 
 type NavView = 'dashboard' | 'blogs' | 'editor' | 'categories' | 'gallery' | 'global-seo' | 'page-seo'
 type EditorMode = 'visual' | 'html' | 'sections' | 'preview'
@@ -49,7 +58,9 @@ const emptyBlog = (defaultCat: string): CmsBlog => ({
     robots: 'index, follow',
     noIndex: false,
     schemaType: 'BlogPosting',
+    schemaTypes: ['BlogPosting'],
     customSchema: '',
+    extraSchemas: [],
   },
 })
 
@@ -90,7 +101,6 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
   const [blogForm, setBlogForm] = useState<CmsBlog>(() => emptyBlog(initialData.categories[0]?.label))
   const [editorMode, setEditorMode] = useState<EditorMode>('visual')
   const [tagInput, setTagInput] = useState('')
-  const visualRef = useRef<HTMLDivElement>(null)
 
   // Category editor state
   const [editingCatSlug, setEditingCatSlug] = useState<string | null>(null)
@@ -109,14 +119,6 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
       setAuthed(true)
     }
   }, [])
-
-  useEffect(() => {
-    if (editorMode === 'visual' && visualRef.current) {
-      if (visualRef.current.innerHTML !== (blogForm.bodyHtml || '')) {
-        visualRef.current.innerHTML = blogForm.bodyHtml || ''
-      }
-    }
-  }, [editorMode, editingBlogId])
 
   const saveCms = async (next: CmsData, message: string) => {
     setSaving(true)
@@ -174,21 +176,13 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
     setView('editor')
   }
 
-  const execFormat = (cmd: string, value?: string) => {
-    document.execCommand(cmd, false, value)
-    if (visualRef.current) {
-      setBlogForm((prev) => ({ ...prev, bodyHtml: visualRef.current?.innerHTML || '' }))
-    }
-  }
-
   const handleSaveBlog = async (e: FormEvent) => {
     e.preventDefault()
     const slugId = (blogForm.id || categorySlug(blogForm.title) || `post-${Date.now()}`).trim()
-    const html = editorMode === 'visual' && visualRef.current ? visualRef.current.innerHTML : blogForm.bodyHtml
     const cleanBlog: CmsBlog = {
       ...blogForm,
       id: slugId,
-      bodyHtml: html,
+      bodyHtml: blogForm.bodyHtml,
       tips: blogForm.tips.map((t) => t.trim()).filter(Boolean),
       sections: (blogForm.sections || []).filter((s) => s.heading.trim() || s.paragraphs.trim()),
       seo: {
@@ -749,7 +743,7 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
               <section className="border border-rule bg-white p-6">
                 <h2 className="border-b border-rule pb-3 font-display text-[21px] text-forest">2. Blog Article Body &amp; Content</h2>
                 <p className="mt-2 text-xs text-muted">
-                  Format headings (H2/H3), lists, quotes, HTML, or structured sections, and preview the live output before publishing.
+                  Powered by CKEditor 5 — format headings (H2/H3/H4), tables, blockquotes, links, or switch to HTML / Sections Builder / Live Preview.
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-2 border-b border-rule pb-3">
@@ -776,37 +770,9 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
 
                 {editorMode === 'visual' && (
                   <div className="mt-4">
-                    <div className="flex flex-wrap gap-1.5 border border-b-0 border-rule bg-ivory p-2">
-                      <button type="button" onClick={() => execFormat('formatBlock', '<h2>')} className="border border-rule bg-white px-2.5 py-1 text-xs font-semibold text-forest">H2</button>
-                      <button type="button" onClick={() => execFormat('formatBlock', '<h3>')} className="border border-rule bg-white px-2.5 py-1 text-xs font-semibold text-forest">H3</button>
-                      <button type="button" onClick={() => execFormat('formatBlock', '<p>')} className="border border-rule bg-white px-2.5 py-1 text-xs font-semibold text-forest">P</button>
-                      <button type="button" onClick={() => execFormat('bold')} className="border border-rule bg-white px-2.5 py-1 text-xs font-bold text-forest">B</button>
-                      <button type="button" onClick={() => execFormat('italic')} className="border border-rule bg-white px-2.5 py-1 text-xs italic text-forest">I</button>
-                      <button type="button" onClick={() => execFormat('underline')} className="border border-rule bg-white px-2.5 py-1 text-xs underline text-forest">U</button>
-                      <button type="button" onClick={() => execFormat('insertUnorderedList')} className="border border-rule bg-white px-2.5 py-1 text-xs font-semibold text-forest">• List</button>
-                      <button type="button" onClick={() => execFormat('insertOrderedList')} className="border border-rule bg-white px-2.5 py-1 text-xs font-semibold text-forest">1. List</button>
-                      <button type="button" onClick={() => execFormat('formatBlock', '<blockquote>')} className="border border-rule bg-white px-2.5 py-1 text-xs font-semibold text-forest">Quote</button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const url = window.prompt('Enter link URL (https://...)')
-                          if (url) execFormat('createLink', url)
-                        }}
-                        className="border border-rule bg-white px-2.5 py-1 text-xs font-semibold text-forest"
-                      >
-                        Link
-                      </button>
-                    </div>
-                    <div
-                      ref={visualRef}
-                      contentEditable
-                      suppressContentEditableWarning
-                      onInput={() => {
-                        if (visualRef.current) {
-                          setBlogForm((prev) => ({ ...prev, bodyHtml: visualRef.current?.innerHTML || '' }))
-                        }
-                      }}
-                      className="min-h-[260px] border border-rule bg-white p-4 text-sm leading-7 text-charcoal focus:outline-none [&_blockquote]:border-l-2 [&_blockquote]:border-beige [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-4 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:text-forest [&_h3]:mt-3 [&_h3]:font-display [&_h3]:text-xl [&_h3]:text-forest [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"
+                    <RichTextEditor
+                      value={blogForm.bodyHtml || ''}
+                      onChange={(html) => setBlogForm((prev) => ({ ...prev, bodyHtml: html }))}
                     />
                   </div>
                 )}
@@ -1013,20 +979,43 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
                       <option value="noindex, nofollow">noindex, nofollow</option>
                     </select>
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold uppercase text-forest">Schema Type (Active in &lt;head&gt;)</label>
-                    <select
-                      value={blogForm.seo?.schemaType || 'BlogPosting'}
-                      onChange={(e) => setBlogForm({ ...blogForm, seo: { ...blogForm.seo, schemaType: e.target.value as 'BlogPosting' | 'Article' | 'HowTo' | 'NewsArticle' | 'TechArticle' | 'FAQPage' } })}
-                      className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm"
-                    >
-                      <option value="BlogPosting">BlogPosting</option>
-                      <option value="Article">Article</option>
-                      <option value="NewsArticle">NewsArticle</option>
-                      <option value="TechArticle">TechArticle</option>
-                      <option value="FAQPage">FAQPage</option>
-                      <option value="HowTo">HowTo</option>
-                    </select>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-xs font-semibold uppercase text-forest">
+                      Multiple Schemas (Active in &lt;head&gt;) — Select one or more
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {blogSchemaOptions.map((opt) => {
+                        const selectedList = blogForm.seo?.schemaTypes?.length
+                          ? blogForm.seo.schemaTypes
+                          : [blogForm.seo?.schemaType || 'BlogPosting']
+                        const active = selectedList.includes(opt)
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => {
+                              const next = active
+                                ? selectedList.filter((s) => s !== opt)
+                                : [...selectedList, opt]
+                              setBlogForm({
+                                ...blogForm,
+                                seo: {
+                                  ...blogForm.seo,
+                                  schemaTypes: next.length ? next : ['BlogPosting'],
+                                  schemaType: (next[0] || 'BlogPosting') as NonNullable<CmsBlog['seo']>['schemaType'],
+                                },
+                              })
+                            }}
+                            className={`border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                              active ? 'border-forest bg-forest text-white' : 'border-rule bg-ivory text-forest hover:border-beige'
+                            }`}
+                          >
+                            {active ? '✓ ' : '+ '}
+                            {opt}
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
                   <div className="sm:col-span-2">
                     <label className="mb-1 block text-xs font-semibold uppercase text-forest">
@@ -1040,9 +1029,29 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
                     </label>
                     <textarea rows={2} value={blogForm.seo?.seoDescription || ''} onChange={(e) => setBlogForm({ ...blogForm, seo: { ...blogForm.seo, seoDescription: e.target.value } })} className="w-full border border-rule bg-ivory p-3 text-sm" />
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold uppercase text-forest">Focus SEO Keywords</label>
-                    <input value={blogForm.seo?.seoKeywords || ''} onChange={(e) => setBlogForm({ ...blogForm, seo: { ...blogForm.seo, seoKeywords: e.target.value } })} className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm" />
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-semibold uppercase text-forest">
+                      SEO Keywords (Comma-Separated: keyword 1, keyword 2, ...)
+                    </label>
+                    <input
+                      value={blogForm.seo?.seoKeywords || ''}
+                      onChange={(e) => setBlogForm({ ...blogForm, seo: { ...blogForm.seo, seoKeywords: e.target.value } })}
+                      placeholder="kitchen remodel, budget diy, home improvement"
+                      className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm"
+                    />
+                    {(blogForm.seo?.seoKeywords || '').trim() && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {(blogForm.seo?.seoKeywords || '')
+                          .split(',')
+                          .map((k) => k.trim())
+                          .filter(Boolean)
+                          .map((kw, idx) => (
+                            <span key={`${kw}-${idx}`} className="border border-rule bg-[#eeeae0] px-2 py-0.5 text-xs font-medium text-forest">
+                              {kw}
+                            </span>
+                          ))}
+                      </div>
+                    )}
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-semibold uppercase text-forest">Canonical URL Override</label>
@@ -1068,6 +1077,58 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
                       </span>
                     </div>
                     <textarea rows={4} value={blogForm.seo?.customSchema || ''} onChange={(e) => setBlogForm({ ...blogForm, seo: { ...blogForm.seo, customSchema: e.target.value } })} placeholder='{"@context":"https://schema.org","@type":"BlogPosting",...}' className="w-full border border-rule bg-ivory p-3 font-mono text-xs" />
+                  </div>
+                  <div className="sm:col-span-2 space-y-2 border-t border-rule pt-3">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-semibold uppercase text-forest">Additional JSON-LD Schema Blocks</label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setBlogForm({
+                            ...blogForm,
+                            seo: {
+                              ...blogForm.seo,
+                              extraSchemas: [...(blogForm.seo?.extraSchemas || []), '{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[]}'],
+                            },
+                          })
+                        }
+                        className="border border-forest bg-forest px-3 py-1 text-xs font-semibold text-white"
+                      >
+                        + Add Schema Block
+                      </button>
+                    </div>
+                    {(blogForm.seo?.extraSchemas || []).map((block, idx) => (
+                      <div key={idx} className="space-y-1 border border-rule bg-ivory p-2.5">
+                        <div className="flex justify-between text-xs">
+                          <span className="font-semibold text-forest">Extra Schema #{idx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBlogForm({
+                                ...blogForm,
+                                seo: {
+                                  ...blogForm.seo,
+                                  extraSchemas: (blogForm.seo?.extraSchemas || []).filter((_, i) => i !== idx),
+                                },
+                              })
+                            }
+                            className="font-semibold text-red-700 underline"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={block}
+                          onChange={(e) => {
+                            const next = [...(blogForm.seo?.extraSchemas || [])]
+                            next[idx] = e.target.value
+                            setBlogForm({ ...blogForm, seo: { ...blogForm.seo, extraSchemas: next } })
+                          }}
+                          className="w-full border border-rule bg-white p-2 font-mono text-xs"
+                        />
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -1340,24 +1401,48 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
                   <textarea rows={3} value={currentPage.description} onChange={(e) => updateCurrentPage({ description: e.target.value })} className="w-full border border-rule bg-ivory p-3 text-sm" />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold uppercase text-forest">Keywords</label>
-                    <input value={currentPage.keywords} onChange={(e) => updateCurrentPage({ keywords: e.target.value })} className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm" />
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-xs font-semibold uppercase text-forest">Multiple Page Schema Types</label>
+                    <div className="flex flex-wrap gap-2">
+                      {pageSchemaOptions.map((opt) => {
+                        const selected = currentPage.schemaTypes?.length ? currentPage.schemaTypes : [currentPage.schemaType]
+                        const active = selected.includes(opt)
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => {
+                              const next = active ? selected.filter((s) => s !== opt) : [...selected, opt]
+                              updateCurrentPage({
+                                schemaTypes: next.length ? next : ['WebPage'],
+                                schemaType: next[0] || 'WebPage',
+                              })
+                            }}
+                            className={`border px-3 py-1.5 text-xs font-semibold ${
+                              active ? 'border-forest bg-forest text-white' : 'border-rule bg-ivory text-forest'
+                            }`}
+                          >
+                            {active ? '✓ ' : '+ '}
+                            {opt}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-semibold uppercase text-forest">Keywords (Comma-Separated)</label>
+                    <input value={currentPage.keywords} onChange={(e) => updateCurrentPage({ keywords: e.target.value })} placeholder="home improvement, diy, renovation" className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm" />
+                    {currentPage.keywords.trim() && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {currentPage.keywords.split(',').map((k) => k.trim()).filter(Boolean).map((kw, idx) => (
+                          <span key={`${kw}-${idx}`} className="border border-rule bg-[#eeeae0] px-2 py-0.5 text-xs font-medium text-forest">{kw}</span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-semibold uppercase text-forest">Canonical URL</label>
                     <input value={currentPage.canonicalUrl} onChange={(e) => updateCurrentPage({ canonicalUrl: e.target.value })} className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm" />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold uppercase text-forest">Page Schema Type</label>
-                    <select value={currentPage.schemaType} onChange={(e) => updateCurrentPage({ schemaType: e.target.value })} className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm">
-                      <option value="WebSite">WebSite</option>
-                      <option value="WebPage">WebPage</option>
-                      <option value="ImageGallery">ImageGallery</option>
-                      <option value="AboutPage">AboutPage</option>
-                      <option value="ContactPage">ContactPage</option>
-                      <option value="Organization">Organization</option>
-                    </select>
                   </div>
                   <div className="flex items-end pb-2">
                     <label className="flex items-center gap-2 text-xs font-semibold text-forest">
