@@ -307,9 +307,6 @@ export default function SmartHouseClient() {
             <h1 id="hero-title" className="mt-4 max-w-[560px] font-display text-[clamp(2.1rem,3.6vw,3.35rem)] leading-[1.08] tracking-[-0.04em] text-forest">Transform Your Home with <span className="font-normal italic">Smart Ideas</span> &amp; Practical Solutions</h1>
             <p className="mt-5 max-w-[430px] text-[15px] leading-[1.75] text-muted sm:text-base">SmartHouseRenovate brings you approachable renovation advice, weekend DIY projects, and timeless interior design ideas for every room.</p>
             <a href="#categories" className={`${solid} mt-7`}>Explore Home Ideas <Icon name="arrow" size={18} /></a>
-            <button type="button" onClick={() => open(featured)} className="mt-5 inline-flex items-center gap-2 text-left text-xs font-semibold uppercase tracking-[0.14em] text-forest underline decoration-beige underline-offset-[5px] hover:decoration-forest">
-              Featured: {featured.title} <Icon name="arrow" size={15} />
-            </button>
           </div>
           <figure className="relative">
             <Photo image="hero" eager className="aspect-[1.42] h-full w-full md:aspect-auto md:min-h-[460px] xl:min-h-[493px]" />
