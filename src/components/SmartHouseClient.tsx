@@ -58,24 +58,24 @@ function Photo({ image, className = '', eager = false }: { image: ImageKey; clas
   </div>
 }
 
-type Article = { id: string; title: string; category: string; room: string; image: ImageKey; time: number; intro: string; tips: string[] }
+type Article = { id: string; title: string; category: string; room: string; image: ImageKey; time: number; author: string; date: string; intro: string; tips: string[] }
 const featured: Article = {
-  id: 'timeless-kitchen', title: 'How to Design a Kitchen That Never Goes Out of Style', category: 'Kitchen Remodeling', room: 'Kitchen', image: 'kitchen', time: 8,
+  id: 'timeless-kitchen', title: 'How to Design a Kitchen That Never Goes Out of Style', category: 'Kitchen Remodeling', room: 'Kitchen', image: 'kitchen', time: 8, author: 'Clara Bennett', date: 'Dec 12, 2026',
   intro: 'From natural materials to a layout that really works, here’s how to create a kitchen that feels just as good years from now as it does today.',
   tips: ['Start with how you actually cook. Sketch the path between your sink, prep surface, and stove before choosing cabinetry. Keep the space between them clear.', 'Put your budget into surfaces you touch every day. Solid hardware, a good faucet, and a countertop you can comfortably maintain will matter more than a trend-led finish.', 'Layer your lighting. Add task light over prep areas and softer, dimmable light over the island so the kitchen works from breakfast to dinner.'],
 }
 const articles: Article[] = [
-  { id: 'weekend-entryway', title: 'A Weekend Entryway Makeover That Actually Works', category: 'DIY Projects', room: 'Entryway', image: 'entryway', time: 5, intro: 'Create a welcoming landing spot for the things you carry in and out every day.', tips: ['Empty the entry and notice what piles up during a typical week.', 'Use a narrow bench with baskets for shoes and low hooks children can reach.', 'Finish with a washable runner and a small tray for keys.'] },
-  { id: 'bathroom-refresh', title: 'Small Bathroom Updates With a Big Impact', category: 'Renovation', room: 'Bathroom', image: 'bathroom', time: 7, intro: 'Give a tired bathroom a fresher feel without tearing everything out.', tips: ['Start with small repairs: clean or renew tired grout and replace worn seals.', 'Test warm-neutral paint in daylight and artificial light before committing.', 'Coordinate your mirror, towel hooks, and cabinet pulls instead of replacing the entire vanity.'] },
-  { id: 'warmer-living-room', title: 'Simple Ways to Make Your Living Room Feel Warmer', category: 'Home Decor', room: 'Living Room', image: 'living', time: 6, intro: 'Texture, lighting, and a few well-chosen accents can make a room feel more welcoming.', tips: ['Anchor seating with a rug large enough for the front legs of each chair.', 'Mix matte ceramics, linen, and wood to add texture without adding visual clutter.', 'Use two or three lamps at different heights instead of relying on one overhead light.'] },
-  { id: 'bedroom-reset', title: 'A Calmer Bedroom, One Small Change at a Time', category: 'Home Decor', room: 'Bedroom', image: 'bedroom', time: 5, intro: 'Use a few small design choices to make the end of the day feel calmer.', tips: ['Clear the bedside surface and keep only the items you use at night.', 'Layer breathable bedding with one easy-to-wash blanket.', 'Choose a warm reading lamp and curtains that suit how much morning light you like.'] },
-  { id: 'backyard-nook', title: 'Make a Backyard Nook You’ll Use All Summer', category: 'Home Improvement', room: 'Backyard', image: 'backyard', time: 6, intro: 'Turn an overlooked outdoor corner into a comfortable place to sit.', tips: ['Look for a spot with shade when you usually spend time outside.', 'Arrange two chairs around a small table and leave a clear walking route.', 'Group planters of different heights and pick plants suited to the available light.'] },
+  { id: 'weekend-entryway', title: 'A Weekend Entryway Makeover That Actually Works', category: 'DIY Projects', room: 'Entryway', image: 'entryway', time: 5, author: 'Daniel Brooks', date: 'Dec 10, 2026', intro: 'Create a welcoming landing spot for the things you carry in and out every day.', tips: ['Empty the entry and notice what piles up during a typical week.', 'Use a narrow bench with baskets for shoes and low hooks children can reach.', 'Finish with a washable runner and a small tray for keys.'] },
+  { id: 'bathroom-refresh', title: 'Small Bathroom Updates With a Big Impact', category: 'Renovation', room: 'Bathroom', image: 'bathroom', time: 7, author: 'Hannah Patel', date: 'Dec 8, 2026', intro: 'Give a tired bathroom a fresher feel without tearing everything out.', tips: ['Start with small repairs: clean or renew tired grout and replace worn seals.', 'Test warm-neutral paint in daylight and artificial light before committing.', 'Coordinate your mirror, towel hooks, and cabinet pulls instead of replacing the entire vanity.'] },
+  { id: 'warmer-living-room', title: 'Simple Ways to Make Your Living Room Feel Warmer', category: 'Home Decor', room: 'Living Room', image: 'living', time: 6, author: 'Clara Bennett', date: 'Dec 5, 2026', intro: 'Texture, lighting, and a few well-chosen accents can make a room feel more welcoming.', tips: ['Anchor seating with a rug large enough for the front legs of each chair.', 'Mix matte ceramics, linen, and wood to add texture without adding visual clutter.', 'Use two or three lamps at different heights instead of relying on one overhead light.'] },
+  { id: 'bedroom-reset', title: 'A Calmer Bedroom, One Small Change at a Time', category: 'Home Decor', room: 'Bedroom', image: 'bedroom', time: 5, author: 'Maya Lin', date: 'Dec 2, 2026', intro: 'Use a few small design choices to make the end of the day feel calmer.', tips: ['Clear the bedside surface and keep only the items you use at night.', 'Layer breathable bedding with one easy-to-wash blanket.', 'Choose a warm reading lamp and curtains that suit how much morning light you like.'] },
+  { id: 'backyard-nook', title: 'Make a Backyard Nook You’ll Use All Summer', category: 'Home Improvement', room: 'Backyard', image: 'backyard', time: 6, author: 'Daniel Brooks', date: 'Nov 28, 2026', intro: 'Turn an overlooked outdoor corner into a comfortable place to sit.', tips: ['Look for a spot with shade when you usually spend time outside.', 'Arrange two chairs around a small table and leave a clear walking route.', 'Group planters of different heights and pick plants suited to the available light.'] },
   featured,
 ]
 const guides: Article[] = [
-  { id: 'paint', title: 'How to Paint a Room Like a Pro', category: 'DIY Projects', room: 'Living Room', image: 'living', time: 7, intro: 'A weekend-friendly walkthrough for a cleaner, more even finish.', tips: ['Move furniture clear of the walls and protect the floor.', 'Clean the walls, patch small holes, and prime any repaired areas.', 'Cut in around edges, then roll in overlapping passes while the paint is still wet. Follow the label for drying and ventilation.'] },
-  { id: 'planning', title: 'Where to Start With a Home Renovation', category: 'Renovation', room: 'Kitchen', image: 'kitchen', time: 9, intro: 'Build a clear project plan before you choose a single finish.', tips: ['List what needs repair separately from what you would like to change.', 'Set a spending limit and reserve a portion for surprises.', 'Check local requirements early and schedule disruptive work before decorating.'] },
-  { id: 'budget', title: 'A Practical Guide to Renovating on a Budget', category: 'Home Improvement', room: 'Bathroom', image: 'bathroom', time: 8, intro: 'Make the most of your budget by working with what you already have.', tips: ['Keep functioning fixtures and layouts where possible.', 'Price materials and labor before making purchases.', 'Spend first on fixes that prevent further damage, then plan cosmetic upgrades in stages.'] },
+  { id: 'paint', title: 'How to Paint a Room Like a Pro', category: 'DIY Projects', room: 'Living Room', image: 'living', time: 7, author: 'Daniel Brooks', date: 'Nov 24, 2026', intro: 'A weekend-friendly walkthrough for a cleaner, more even finish.', tips: ['Move furniture clear of the walls and protect the floor.', 'Clean the walls, patch small holes, and prime any repaired areas.', 'Cut in around edges, then roll in overlapping passes while the paint is still wet. Follow the label for drying and ventilation.'] },
+  { id: 'planning', title: 'Where to Start With a Home Renovation', category: 'Renovation', room: 'Kitchen', image: 'kitchen', time: 9, author: 'Hannah Patel', date: 'Nov 19, 2026', intro: 'Build a clear project plan before you choose a single finish.', tips: ['List what needs repair separately from what you would like to change.', 'Set a spending limit and reserve a portion for surprises.', 'Check local requirements early and schedule disruptive work before decorating.'] },
+  { id: 'budget', title: 'A Practical Guide to Renovating on a Budget', category: 'Home Improvement', room: 'Bathroom', image: 'bathroom', time: 8, author: 'Maya Lin', date: 'Nov 14, 2026', intro: 'Make the most of your budget by working with what you already have.', tips: ['Keep functioning fixtures and layouts where possible.', 'Price materials and labor before making purchases.', 'Spend first on fixes that prevent further damage, then plan cosmetic upgrades in stages.'] },
 ]
 const library = [...articles, ...guides]
 const rooms: { name: string; image: ImageKey }[] = [
@@ -118,7 +118,7 @@ function ArticleCard({ article, open }: { article: Article; open: (article: Arti
         <p className={eyebrow}>{article.category}</p>
         <h3 className="mt-2 font-display text-[24px] leading-[1.24] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">{article.title}</h3>
         <p className="mt-2.5 pb-4 text-sm leading-6 text-muted">{article.intro}</p>
-        <div className="mt-auto flex items-center justify-between border-t border-rule pt-3 text-sm text-muted"><span>{article.time} min read</span><span className="text-forest"><Icon name="arrow" /></span></div>
+        <div className="mt-auto flex items-center justify-between border-t border-rule pt-3 text-sm text-muted"><span>{article.date} · {article.time} min read</span><span className="text-forest"><Icon name="arrow" /></span></div>
       </div>
     </button>
   </article>
@@ -155,10 +155,27 @@ export default function SmartHouseClient() {
   const [all, setAll] = useState(false)
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const catTrack = useRef<HTMLDivElement>(null)
+  const catPaused = useRef(false)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => {
+      const node = catTrack.current
+      if (!node || catPaused.current) return
+      if (node.scrollWidth <= node.clientWidth + 2) return
+      const atEnd = node.scrollLeft + node.clientWidth >= node.scrollWidth - 4
+      if (atEnd) {
+        node.scrollTo({ left: 0, behavior: 'smooth' })
+      } else {
+        node.scrollBy({ left: 220, behavior: 'smooth' })
+      }
+    }, 2600)
+    return () => window.clearInterval(timer)
+  }, [])
   const open = (article: Article) => setOverlay({ type: 'article', article })
   const search = () => { setQuery(''); setMenu(false); setCatMenu(false); setOverlay({ type: 'search' }) }
   const browse = (type: 'category' | 'room', value: string) => { setFilter({ type, value }); setAll(true); setMenu(false); setCatMenu(false); setMobileCatMenu(false) }
-  const visible = filter ? library.filter((item) => item[filter.type] === filter.value) : all ? library : articles.slice(0, 3)
+  const visible = filter ? library.filter((item) => item[filter.type] === filter.value) : all ? library : articles.slice(0, 6)
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
   const results = terms.length ? library.filter((item) => terms.every((word) => `${item.title} ${item.category} ${item.room} ${item.intro}`.toLowerCase().includes(word))) : library.slice(0, 4)
   const subscribe = (event: FormEvent<HTMLFormElement>) => {
@@ -221,21 +238,48 @@ export default function SmartHouseClient() {
 
       <section id="categories" className={`${wrap} scroll-mt-6 pt-[60px] pb-[66px]`}>
         <Heading tag="Find your next project" title="Popular Categories" center />
-        <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
-          {categories.map((category) => <a key={category.label} href="#latest" onClick={() => browse('category', category.label)} className="group flex min-h-[117px] flex-col items-center justify-center gap-2.5 border border-rule bg-[#fbfaf7] px-2 py-3 text-center text-sm font-semibold text-forest transition-colors hover:border-beige hover:bg-white">
+        <div
+          ref={catTrack}
+          onMouseEnter={() => { catPaused.current = true }}
+          onMouseLeave={() => { catPaused.current = false }}
+          onFocus={() => { catPaused.current = true }}
+          onBlur={() => { catPaused.current = false }}
+          onTouchStart={() => { catPaused.current = true }}
+          onTouchEnd={() => { catPaused.current = false }}
+          className="mt-7 flex gap-3 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] lg:gap-4 [&::-webkit-scrollbar]:hidden"
+        >
+          {categories.map((category) => <a key={category.label} href="#latest" onClick={() => browse('category', category.label)} className="group flex min-h-[117px] min-w-[168px] flex-1 shrink-0 flex-col items-center justify-center gap-2.5 border border-rule bg-[#fbfaf7] px-3 py-3 text-center text-sm font-semibold text-forest transition-colors hover:border-beige hover:bg-white sm:min-w-[200px]">
             <span className="grid size-11 place-items-center rounded-full bg-[#eee8db] text-forest group-hover:bg-[#e8dfcd]"><Icon name={category.icon} size={23} /></span>{category.label}
           </a>)}
         </div>
       </section>
 
       <section className={`${wrap} pb-16 sm:pb-20`} aria-labelledby="featured-title">
-        <div className="grid border-t border-rule pt-9 md:grid-cols-[1.14fr_0.86fr]">
-          <Photo image={featured.image} className="aspect-[1.5] min-h-[230px] md:aspect-auto" />
-          <div className="flex min-h-[350px] flex-col items-start justify-center bg-[#ebe8dd] px-6 py-9 sm:px-10 lg:px-14">
-            <p className={eyebrow}>The Featured Story</p>
-            <h2 id="featured-title" className={`${sectionTitle} mt-3 max-w-[450px]`}>{featured.title}</h2>
-            <p className="mt-4 max-w-[370px] text-sm leading-7 text-muted sm:text-base">{featured.intro}</p>
-            <button type="button" className={`${textLink} mt-3`} onClick={() => open(featured)}>Read Article <Icon name="arrow" size={18} /></button>
+        <div className="mb-7 border-t border-rule pt-9">
+          <Heading tag="Featured Articles" title="Featured Home Ideas" />
+        </div>
+        <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+          <article className="group flex flex-col bg-[#ebe8dd]">
+            <Photo image={featured.image} className="aspect-[1.6] w-full" />
+            <div className="flex grow flex-col items-start p-6 sm:p-8 lg:p-10">
+              <p className={eyebrow}>{featured.category}</p>
+              <h3 id="featured-title" className="mt-2.5 font-display text-[28px] leading-[1.18] tracking-[-0.025em] text-forest sm:text-[34px]">{featured.title}</h3>
+              <p className="mt-3 text-sm leading-7 text-muted sm:text-base">{featured.intro}</p>
+              <p className="mt-4 text-xs font-medium text-muted">By <span className="text-forest">{featured.author}</span> · {featured.date}</p>
+              <button type="button" className={`${textLink} mt-4`} onClick={() => open(featured)}>Read More <Icon name="arrow" size={18} /></button>
+            </div>
+          </article>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+            {[articles[0], articles[1]].map((item) => <article key={item.id} className="group grid border border-rule bg-white sm:grid-cols-1 md:grid-cols-[0.95fr_1.25fr]">
+              <Photo image={item.image} className="aspect-[1.45] md:aspect-auto md:h-full" />
+              <div className="flex flex-col items-start p-5 sm:p-6">
+                <p className={eyebrow}>{item.category}</p>
+                <h3 className="mt-2 font-display text-[22px] leading-[1.24] text-forest">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">{item.intro}</p>
+                <p className="mt-3 text-xs font-medium text-muted">By <span className="text-forest">{item.author}</span> · {item.date}</p>
+                <button type="button" className={`${textLink} mt-auto pt-3`} onClick={() => open(item)}>Read More <Icon name="arrow" size={16} /></button>
+              </div>
+            </article>)}
           </div>
         </div>
       </section>
@@ -243,7 +287,7 @@ export default function SmartHouseClient() {
       <section id="latest" className={`${wrap} scroll-mt-6 pb-16 sm:pb-20`}>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <Heading tag="Fresh from the blog" title={filter ? filter.value : 'Latest Articles'} />
-          <button type="button" className={textLink} onClick={() => { setAll(!all || Boolean(filter)); setFilter(null) }}>{all && !filter ? 'Show latest articles' : 'View all articles'} <Icon name="arrow" size={18} /></button>
+          <button type="button" className={textLink} onClick={() => { setAll(!all || Boolean(filter)); setFilter(null) }}>{all && !filter ? 'Show latest articles' : 'View All Articles'} <Icon name="arrow" size={18} /></button>
         </div>
         {filter && <p className="mb-4 text-sm text-muted" role="status">{visible.length} {visible.length === 1 ? 'story' : 'stories'} in {filter.value}</p>}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visible.map((article) => <ArticleCard key={article.id} article={article} open={open} />)}</div>
@@ -339,6 +383,7 @@ export default function SmartHouseClient() {
       {overlay?.type === 'article' && <article>
         <p className={`${eyebrow} pr-8`}>{overlay.article.category} · {overlay.article.time} min read</p>
         <h2 id="dialog-title" tabIndex={-1} className={`${sectionTitle} mt-2.5 pr-6`}>{overlay.article.title}</h2>
+        <p className="mt-2 text-xs font-medium text-muted">By <span className="text-forest">{overlay.article.author}</span> · {overlay.article.date}</p>
         <p className="mt-4 leading-7 text-muted">{overlay.article.intro}</p>
         <Photo key={overlay.article.image} image={overlay.article.image} className="mt-5 aspect-[1.9]" />
         <h3 className="mt-5 font-display text-2xl text-forest">Where to start</h3>
