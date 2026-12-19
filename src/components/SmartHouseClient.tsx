@@ -23,6 +23,7 @@ const icons: Record<string, ReactNode> = {
   improvement: <><path d="m3 10 9-7 9 7m-2-1v12H5V9m4 6h6m-3-3v6"/></>,
   mail: <><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 7 8 6 8-6"/></>,
   check: <path d="m5 12 4 4L19 6"/>,
+  chevron: <path d="m6 9 6 6 6-6"/>,
 }
 
 function Icon({ name, size = 20 }: { name: string; size?: number }) {
@@ -90,7 +91,9 @@ const info: Record<string, string> = {
   Contact: 'Questions about a story or ideas for a future guide? Reach the editorial team at',
   'Privacy Policy': 'This preview does not store newsletter addresses or send email. Your search, filters, and form confirmation are kept only in the current page session.',
   Terms: 'Our articles are for general information. Check product instructions and local requirements before beginning a project, and consult a qualified professional when needed.',
+  'Terms & Conditions': 'Our articles are for general information. Check product instructions and local requirements before beginning a project, and consult a qualified professional when needed.',
 }
+const headerInfoLinks = ['About', 'Contact', 'Privacy Policy', 'Terms & Conditions'] as const
 
 function Brand({ light = false }: { light?: boolean }) {
   return <a href="#home" aria-label="SmartHouseRenovate home" className={`inline-flex min-h-11 shrink-0 items-center gap-2 sm:gap-2.5 ${light ? 'text-ivory' : 'text-forest'}`}>
@@ -144,6 +147,8 @@ function Modal({ children, close, overlay }: { children: ReactNode; close: () =>
 
 export default function SmartHouseClient() {
   const [menu, setMenu] = useState(false)
+  const [catMenu, setCatMenu] = useState(false)
+  const [mobileCatMenu, setMobileCatMenu] = useState(false)
   const [overlay, setOverlay] = useState<Overlay | null>(null)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<{ type: 'category' | 'room'; value: string } | null>(null)
@@ -151,8 +156,8 @@ export default function SmartHouseClient() {
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const open = (article: Article) => setOverlay({ type: 'article', article })
-  const search = () => { setQuery(''); setMenu(false); setOverlay({ type: 'search' }) }
-  const browse = (type: 'category' | 'room', value: string) => { setFilter({ type, value }); setAll(true); setMenu(false) }
+  const search = () => { setQuery(''); setMenu(false); setCatMenu(false); setOverlay({ type: 'search' }) }
+  const browse = (type: 'category' | 'room', value: string) => { setFilter({ type, value }); setAll(true); setMenu(false); setCatMenu(false); setMobileCatMenu(false) }
   const visible = filter ? library.filter((item) => item[filter.type] === filter.value) : all ? library : articles.slice(0, 3)
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
   const results = terms.length ? library.filter((item) => terms.every((word) => `${item.title} ${item.category} ${item.room} ${item.intro}`.toLowerCase().includes(word))) : library.slice(0, 4)
@@ -167,8 +172,16 @@ export default function SmartHouseClient() {
       <div className={`${wrap} flex min-h-[77px] items-center justify-between gap-1 sm:gap-4 xl:gap-7`}>
         <Brand />
         <nav aria-label="Main navigation" className="hidden min-[1160px]:flex items-center gap-4 xl:gap-6">
-          <a href="#home" onClick={() => { setFilter(null); setAll(false) }} className="inline-flex min-h-11 items-center border-b border-forest text-sm font-semibold text-forest">Home</a>
-          {navigation.map((category) => <a key={category.label} href="#latest" onClick={() => browse('category', category.label)} className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4">{category.nav}</a>)}
+          <a href="#home" onClick={() => { setFilter(null); setAll(false); setCatMenu(false) }} className="inline-flex min-h-11 items-center border-b border-forest text-sm font-semibold text-forest">Home</a>
+          <div className="relative" onMouseEnter={() => setCatMenu(true)} onMouseLeave={() => setCatMenu(false)}>
+            <button type="button" onClick={() => setCatMenu((v) => !v)} aria-expanded={catMenu} aria-haspopup="true" className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4">
+              Categories <Icon name="chevron" size={16} />
+            </button>
+            {catMenu && <div className="absolute top-full left-0 z-30 min-w-[220px] border border-rule bg-ivory py-2 shadow-lg">
+              {navigation.map((category) => <a key={category.label} href="#latest" onClick={() => browse('category', category.label)} className="flex min-h-10 items-center px-4 text-sm font-medium text-charcoal hover:bg-white hover:text-forest">{category.nav}</a>)}
+            </div>}
+          </div>
+          {headerInfoLinks.map((title) => <button key={title} type="button" onClick={() => { setCatMenu(false); setOverlay({ type: 'info', title }) }} className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4">{title}</button>)}
         </nav>
         <div className="flex shrink-0 items-center">
           <button type="button" onClick={search} aria-label="Search articles" className="flex min-h-11 min-w-11 items-center justify-center gap-2 text-sm font-semibold text-forest hover:bg-white min-[1160px]:pl-3 min-[1160px]:border-l min-[1160px]:border-rule"><Icon name="search" size={21} /><span className="hidden xl:inline">Search</span></button>
@@ -177,7 +190,13 @@ export default function SmartHouseClient() {
       </div>
       <nav id="mobile-menu" aria-label="Mobile navigation" hidden={!menu} className={`${wrap} border-t border-rule py-2 min-[1160px]:hidden`}>
         <a href="#home" onClick={() => { setMenu(false); setAll(false); setFilter(null) }} className="flex min-h-11 items-center text-sm font-semibold text-forest">Home</a>
-        {navigation.map((category) => <a key={category.label} href="#latest" onClick={() => browse('category', category.label)} className="flex min-h-11 items-center text-sm text-forest">{category.nav}</a>)}
+        <button type="button" onClick={() => setMobileCatMenu((v) => !v)} aria-expanded={mobileCatMenu} className="flex min-h-11 w-full items-center justify-between text-sm font-medium text-forest">
+          Categories <Icon name="chevron" size={16} />
+        </button>
+        {mobileCatMenu && <div className="border-l border-rule pl-4">
+          {navigation.map((category) => <a key={category.label} href="#latest" onClick={() => browse('category', category.label)} className="flex min-h-10 items-center text-sm text-charcoal hover:text-forest">{category.nav}</a>)}
+        </div>}
+        {headerInfoLinks.map((title) => <button key={title} type="button" onClick={() => { setMenu(false); setOverlay({ type: 'info', title }) }} className="flex min-h-11 w-full items-center text-left text-sm text-forest">{title}</button>)}
       </nav>
     </header>
 

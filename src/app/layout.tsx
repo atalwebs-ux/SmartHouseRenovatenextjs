@@ -1,12 +1,29 @@
 import type { Metadata, Viewport } from 'next'
-import { Poppins } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-poppins',
+const inter = localFont({
+  src: './fonts/inter-latin.woff2',
+  weight: '400 700',
+  style: 'normal',
+  variable: '--font-inter',
+  display: 'swap',
+})
+
+const playfair = localFont({
+  src: [
+    {
+      path: './fonts/playfair-normal-latin.woff2',
+      weight: '400 700',
+      style: 'normal',
+    },
+    {
+      path: './fonts/playfair-italic-latin.woff2',
+      weight: '400 500',
+      style: 'italic',
+    },
+  ],
+  variable: '--font-playfair',
   display: 'swap',
 })
 
@@ -30,7 +47,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body className="font-sans">{children}</body>
     </html>
   )
