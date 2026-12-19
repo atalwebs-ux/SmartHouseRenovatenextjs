@@ -202,12 +202,15 @@ export default function SmartHouseClient() {
 
     <main id="main">
       <section aria-labelledby="hero-title" className={`${wrap} pt-6 sm:pt-9`}>
-        <div className="grid bg-[#eeeae0] md:grid-cols-[0.81fr_1.19fr]">
+        <div className="grid bg-[#eeeae0] md:grid-cols-[0.9fr_1.1fr]">
           <div className="flex flex-col items-start justify-center px-6 py-10 sm:px-10 md:px-9 lg:px-10 xl:pr-8 xl:pl-[60px]">
             <p className={`${eyebrow} flex items-center gap-2.5`}><span className="h-px w-6 bg-beige" /> The Home Edit</p>
-            <h1 id="hero-title" className="mt-4 max-w-[560px] font-display text-[clamp(2.75rem,4.8vw,4.35rem)] leading-[1.03] tracking-[-0.057em] text-forest">Ideas to Make<br className="hidden xl:block" /> Your Home <span className="font-normal italic">Better</span></h1>
-            <p className="mt-5 max-w-[340px] text-[15px] leading-[1.8] text-muted sm:text-base">Practical projects, thoughtful renovations, and interiors worth coming home to.</p>
+            <h1 id="hero-title" className="mt-4 max-w-[560px] font-display text-[clamp(2.1rem,3.6vw,3.35rem)] leading-[1.08] tracking-[-0.04em] text-forest">Transform Your Home with <span className="font-normal italic">Smart Ideas</span> &amp; Practical Solutions</h1>
+            <p className="mt-5 max-w-[430px] text-[15px] leading-[1.75] text-muted sm:text-base">SmartHouseRenovate brings you approachable renovation advice, weekend DIY projects, and timeless interior design ideas for every room.</p>
             <a href="#categories" className={`${solid} mt-7`}>Explore Home Ideas <Icon name="arrow" size={18} /></a>
+            <button type="button" onClick={() => open(featured)} className="mt-5 inline-flex items-center gap-2 text-left text-xs font-semibold uppercase tracking-[0.14em] text-forest underline decoration-beige underline-offset-[5px] hover:decoration-forest">
+              Featured: {featured.title} <Icon name="arrow" size={15} />
+            </button>
           </div>
           <figure className="relative">
             <Photo image="hero" eager className="aspect-[1.42] h-full w-full md:aspect-auto md:min-h-[460px] xl:min-h-[493px]" />
