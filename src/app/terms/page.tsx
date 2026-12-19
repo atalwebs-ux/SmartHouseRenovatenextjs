@@ -2,17 +2,31 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
+import { getPageSeo } from '@/lib/cms'
 
-export const metadata: Metadata = {
-  title: 'Terms & Conditions | SmartHouseRenovate',
-  description: 'Review the Terms & Conditions for using SmartHouseRenovate guides, tutorials, and editorial content.',
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = getPageSeo('/terms')
+  return {
+    title: seo?.title || 'Terms & Conditions | SmartHouseRenovate',
+    description:
+      seo?.description || 'Review the Terms & Conditions for using SmartHouseRenovate guides, tutorials, and editorial content.',
+    keywords: seo?.keywords,
+    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    alternates: seo?.canonicalUrl ? { canonical: seo.canonicalUrl } : undefined,
+  }
 }
 
 export default function TermsPage() {
+  const seo = getPageSeo('/terms')
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
+        {seo?.customSchema && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: seo.customSchema }} />
+        )}
         <section className="border-b border-rule bg-[#eeeae0] py-10 sm:py-14">
           <div className={wrap}>
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">

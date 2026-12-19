@@ -3,18 +3,34 @@ import Link from 'next/link'
 import GalleryClient from '@/components/GalleryClient'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
+import { getPageSeo, readCmsData } from '@/lib/cms'
 
-export const metadata: Metadata = {
-  title: 'Design & Renovation Gallery | SmartHouseRenovate',
-  description:
-    'Browse home renovation, kitchen remodeling, DIY project, smart home, and interior design inspiration photos by category.',
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = getPageSeo('/gallery')
+  return {
+    title: seo?.title || 'Design & Renovation Gallery | SmartHouseRenovate',
+    description:
+      seo?.description ||
+      'Browse home renovation, kitchen remodeling, DIY project, smart home, and interior design inspiration photos by category.',
+    keywords: seo?.keywords,
+    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    alternates: seo?.canonicalUrl ? { canonical: seo.canonicalUrl } : undefined,
+  }
 }
 
 export default function GalleryPage() {
+  const cms = readCmsData()
+  const seo = cms.pages.find((p) => p.path === '/gallery')
+
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
+        {seo?.customSchema && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: seo.customSchema }} />
+        )}
         <section className="border-b border-rule bg-[#eeeae0] py-10 sm:py-14">
           <div className={wrap}>
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
@@ -31,7 +47,7 @@ export default function GalleryPage() {
         </section>
 
         <section className={`${wrap} py-12 sm:py-16`}>
-          <GalleryClient />
+          <GalleryClient items={cms.gallery} categoryNames={cms.categories.map((c) => c.label)} />
         </section>
       </main>
       <SiteFooter />

@@ -28,13 +28,19 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">{icons[name]}</svg>
 }
 
-export function Photo({ image, className = '', eager = false }: { image: ImageKey; className?: string; eager?: boolean }) {
-  const [failed, setFailed] = useState<ImageKey | null>(null)
-  const src = image === 'renovation-before-after' ? '/editorial/renovation-before-after.jpg' : `/editorial/${image}.webp`
+export function Photo({ image, className = '', eager = false, alt }: { image: string; className?: string; eager?: boolean; alt?: string }) {
+  const [failed, setFailed] = useState<string | null>(null)
+  const src =
+    image.startsWith('http') || image.startsWith('/') || image.startsWith('data:')
+      ? image
+      : image === 'renovation-before-after'
+        ? '/editorial/renovation-before-after.jpg'
+        : `/editorial/${image}.webp`
+  const label = alt || (image in imagery ? imagery[image as ImageKey] : 'Home renovation inspiration')
   return <div className={`relative overflow-hidden bg-[#e5dfd0] ${className}`}>
     {failed === image
-      ? <div role="img" aria-label={imagery[image]} className="absolute inset-0 grid place-content-center justify-items-center gap-2 p-4 text-center text-sm text-forest"><Icon name="logo" size={33} />Image unavailable</div>
-      : <img className="absolute inset-0 size-full object-cover" src={src} alt={imagery[image]} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} onError={() => setFailed(image)} />}
+      ? <div role="img" aria-label={label} className="absolute inset-0 grid place-content-center justify-items-center gap-2 p-4 text-center text-sm text-forest"><Icon name="logo" size={33} />Image unavailable</div>
+      : <img className="absolute inset-0 size-full object-cover" src={src} alt={label} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} onError={() => setFailed(image)} />}
   </div>
 }
 

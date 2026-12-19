@@ -1,37 +1,48 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { categorySlug, getArticleById, uniqueLibrary } from '@/data/articles'
+import { categorySlug } from '@/data/articles'
+import { buildBlogSchema, readCmsData } from '@/lib/cms'
 import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, textLink, wrap } from '@/components/styles'
 
-export function generateStaticParams() {
-  return uniqueLibrary.map((article) => ({ id: article.id }))
-}
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
-  const article = getArticleById(id)
+  const cms = readCmsData()
+  const article = cms.blogs.find((b) => b.id === id)
   if (!article) return { title: 'Article Not Found | SmartHouseRenovate' }
   return {
-    title: `${article.title} | SmartHouseRenovate`,
-    description: article.intro,
+    title: article.seo?.seoTitle || `${article.title} | SmartHouseRenovate`,
+    description: article.seo?.seoDescription || article.intro,
+    keywords: article.seo?.seoKeywords,
+    robots: article.seo?.noIndex ? { index: false, follow: false } : undefined,
+    alternates: article.seo?.canonicalUrl ? { canonical: article.seo.canonicalUrl } : undefined,
+    openGraph: {
+      title: article.seo?.ogTitle || article.title,
+      description: article.seo?.ogDescription || article.intro,
+      type: 'article',
+    },
   }
 }
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const article = getArticleById(id)
+  const cms = readCmsData()
+  const article = cms.blogs.find((b) => b.id === id)
   if (!article) notFound()
 
   const catSlug = categorySlug(article.category)
-  const related = uniqueLibrary.filter((item) => item.category === article.category && item.id !== article.id)
-  const moreStories = related.length >= 2 ? related.slice(0, 3) : uniqueLibrary.filter((item) => item.id !== article.id).slice(0, 3)
+  const related = cms.blogs.filter((item) => item.category === article.category && item.id !== article.id)
+  const moreStories = related.length >= 2 ? related.slice(0, 3) : cms.blogs.filter((item) => item.id !== article.id).slice(0, 3)
+  const schemaJson = JSON.stringify(buildBlogSchema(article))
 
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schemaJson }} />
         <article className={`${wrap} py-10 sm:py-14`}>
           <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
             <Link href="/" className="hover:text-forest hover:underline">Home</Link>
@@ -57,7 +68,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
               <span>{article.time} min read</span>
             </div>
 
-            <Photo image={article.image} eager className="mt-7 aspect-[1.75] w-full" />
+            <Photo image={article.image} alt={article.title} eager className="mt-7 aspect-[1.75] w-full" />
 
             <div className="mt-9 space-y-6">
               <h2 className="font-display text-[26px] text-forest sm:text-[30px]">Step-by-Step Guide</h2>
@@ -95,7 +106,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
               {moreStories.map((item) => (
                 <article key={item.id} className="group flex flex-col border border-rule bg-white">
                   <Link href={`/blog/${item.id}`} className="flex h-full w-full flex-col text-left">
-                    <Photo image={item.image} className="aspect-[1.52] w-full" />
+                    <Photo image={item.image} alt={item.title} className="aspect-[1.52] w-full" />
                     <div className="flex grow flex-col px-5 pt-5 pb-4 sm:px-6">
                       <p className={eyebrow}>{item.category}</p>
                       <h3 className="mt-2 font-display text-[22px] leading-[1.24] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">{item.title}</h3>

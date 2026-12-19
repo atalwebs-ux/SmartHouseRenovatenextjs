@@ -1,26 +1,59 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { galleryItems, type GalleryItem } from '@/data/gallery'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { CmsGalleryItem } from '@/lib/cms'
 import { Icon } from '@/components/SiteShell'
 import { eyebrow } from '@/components/styles'
 
-const filterTabs = [
-  'All',
-  'Home Decor',
-  'Kitchen Remodeling',
-  'Renovation',
-  'DIY Projects',
-  'Home Improvement',
-  'Smart Home',
-]
+type Props = {
+  items: CmsGalleryItem[]
+  categoryNames: string[]
+}
 
-export default function GalleryClient() {
+export default function GalleryClient({ items, categoryNames }: Props) {
   const [selected, setSelected] = useState('All')
-  const [activeItem, setActiveItem] = useState<GalleryItem | null>(null)
+  const [activeItem, setActiveItem] = useState<CmsGalleryItem | null>(null)
+  const [activeShotIndex, setActiveShotIndex] = useState(0)
   const [zoomed, setZoomed] = useState(false)
   const [origin, setOrigin] = useState({ x: 50, y: 50 })
   const dialog = useRef<HTMLDialogElement>(null)
+
+  const filterTabs = useMemo(() => {
+    const used = Array.from(new Set([...categoryNames, ...items.map((i) => i.category)]))
+    return ['All', ...used]
+  }, [categoryNames, items])
+
+  const visible = useMemo(
+    () => (selected === 'All' ? items : items.filter((item) => item.category === selected)),
+    [items, selected],
+  )
+
+  const lightboxShots = useMemo(() => {
+    if (!activeItem) return []
+    const custom = (activeItem.relatedImages || []).filter(Boolean)
+    if (custom.length > 0) {
+      return [
+        { src: activeItem.src, alt: activeItem.alt, item: activeItem },
+        ...custom.map((src, idx) => ({
+          src,
+          alt: `${activeItem.alt} — related shot ${idx + 1}`,
+          item: activeItem,
+        })),
+      ]
+    }
+    const related = [
+      activeItem,
+      ...items.filter(
+        (item) => item.id !== activeItem.id && (item.category === activeItem.category || item.room === activeItem.room),
+      ),
+      ...items.filter(
+        (item) => item.id !== activeItem.id && item.category !== activeItem.category && item.room !== activeItem.room,
+      ),
+    ].slice(0, 8)
+    return related.map((item) => ({ src: item.src, alt: item.alt, item }))
+  }, [activeItem, items])
+
+  const currentShot = lightboxShots[activeShotIndex] ?? lightboxShots[0]
 
   useEffect(() => {
     const node = dialog.current
@@ -28,31 +61,40 @@ export default function GalleryClient() {
     if (!activeItem && node?.open) node.close()
   }, [activeItem])
 
-  const openItem = (item: GalleryItem) => {
+  const openItem = (item: CmsGalleryItem) => {
     setZoomed(false)
     setOrigin({ x: 50, y: 50 })
     setActiveItem(item)
+    setActiveShotIndex(0)
   }
 
-  const visible = selected === 'All' ? galleryItems : galleryItems.filter((item) => item.category === selected)
+  const goPrev = useCallback(() => {
+    if (lightboxShots.length <= 1) return
+    setZoomed(false)
+    setActiveShotIndex((i) => (i - 1 + lightboxShots.length) % lightboxShots.length)
+  }, [lightboxShots.length])
 
-  const relatedShots = activeItem
-    ? [
-        activeItem,
-        ...galleryItems.filter(
-          (item) => item.id !== activeItem.id && (item.category === activeItem.category || item.room === activeItem.room),
-        ),
-        ...galleryItems.filter(
-          (item) => item.id !== activeItem.id && item.category !== activeItem.category && item.room !== activeItem.room,
-        ),
-      ].slice(0, 6)
-    : []
+  const goNext = useCallback(() => {
+    if (lightboxShots.length <= 1) return
+    setZoomed(false)
+    setActiveShotIndex((i) => (i + 1) % lightboxShots.length)
+  }, [lightboxShots.length])
+
+  useEffect(() => {
+    if (!activeItem) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') goPrev()
+      if (e.key === 'ArrowRight') goNext()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [activeItem, goPrev, goNext])
 
   return (
     <>
       <div className="mb-8 flex flex-wrap gap-2">
         {filterTabs.map((tab) => {
-          const count = tab === 'All' ? galleryItems.length : galleryItems.filter((item) => item.category === tab).length
+          const count = tab === 'All' ? items.length : items.filter((item) => item.category === tab).length
           return (
             <button
               key={tab}
@@ -99,8 +141,8 @@ export default function GalleryClient() {
         }}
         className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-[1120px] overflow-auto border border-rule bg-ivory p-0 shadow-2xl backdrop:bg-deep/80"
       >
-        {activeItem && (
-          <div className="relative grid lg:grid-cols-[1fr_280px]">
+        {activeItem && currentShot && (
+          <div className="relative grid lg:grid-cols-[1fr_290px]">
             <div
               onClick={() => setZoomed((z) => !z)}
               onMouseMove={(e) => {
@@ -116,14 +158,42 @@ export default function GalleryClient() {
               }`}
             >
               <img
-                src={activeItem.src}
-                alt={activeItem.alt}
+                src={currentShot.src}
+                alt={currentShot.alt}
                 style={{
                   transform: zoomed ? 'scale(2)' : 'scale(1)',
                   transformOrigin: `${origin.x}% ${origin.y}%`,
                 }}
                 className="size-full object-cover transition-transform duration-200 ease-out"
               />
+
+              {lightboxShots.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      goPrev()
+                    }}
+                    aria-label="Previous image"
+                    className="absolute top-1/2 left-3 z-10 grid size-10 -translate-y-1/2 place-items-center border border-rule bg-ivory/95 text-lg font-bold text-forest shadow-md hover:bg-white"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      goNext()
+                    }}
+                    aria-label="Next image"
+                    className="absolute top-1/2 right-3 z-10 grid size-10 -translate-y-1/2 place-items-center border border-rule bg-ivory/95 text-lg font-bold text-forest shadow-md hover:bg-white"
+                  >
+                    ›
+                  </button>
+                </>
+              )}
+
               <button
                 type="button"
                 onClick={(e) => {
@@ -140,7 +210,9 @@ export default function GalleryClient() {
               <div className="flex items-start justify-between gap-2 border-b border-rule pb-3">
                 <div>
                   <p className={eyebrow}>{activeItem.category}</p>
-                  <p className="mt-1 text-xs font-medium text-muted">{activeItem.room} · Click image to zoom</p>
+                  <p className="mt-1 text-xs font-medium text-muted">
+                    {activeItem.room} · {activeShotIndex + 1}/{lightboxShots.length} · Click to zoom
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -156,13 +228,16 @@ export default function GalleryClient() {
                 Related Shots
               </p>
               <div className="grid grid-cols-3 gap-2.5 lg:grid-cols-2">
-                {relatedShots.map((shot) => {
-                  const isCurrent = shot.id === activeItem.id
+                {lightboxShots.map((shot, idx) => {
+                  const isCurrent = idx === activeShotIndex
                   return (
                     <button
-                      key={shot.id}
+                      key={`${shot.src}-${idx}`}
                       type="button"
-                      onClick={() => openItem(shot)}
+                      onClick={() => {
+                        setZoomed(false)
+                        setActiveShotIndex(idx)
+                      }}
                       aria-label={shot.alt}
                       className={`group relative overflow-hidden border-2 bg-[#e5dfd0] transition-all ${
                         isCurrent ? 'border-forest ring-1 ring-forest' : 'border-rule opacity-80 hover:border-beige hover:opacity-100'

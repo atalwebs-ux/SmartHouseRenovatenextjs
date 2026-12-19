@@ -3,17 +3,32 @@ import Link from 'next/link'
 import ContactForm from '@/components/ContactForm'
 import { Icon, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
+import { getPageSeo } from '@/lib/cms'
 
-export const metadata: Metadata = {
-  title: 'Contact Us | SmartHouseRenovate',
-  description: 'Get in touch with the SmartHouseRenovate editorial team for story suggestions, feedback, or general inquiries.',
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = getPageSeo('/contact')
+  return {
+    title: seo?.title || 'Contact Us | SmartHouseRenovate',
+    description:
+      seo?.description ||
+      'Get in touch with the SmartHouseRenovate editorial team for story suggestions, feedback, or general inquiries.',
+    keywords: seo?.keywords,
+    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    alternates: seo?.canonicalUrl ? { canonical: seo.canonicalUrl } : undefined,
+  }
 }
 
 export default function ContactPage() {
+  const seo = getPageSeo('/contact')
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
+        {seo?.customSchema && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: seo.customSchema }} />
+        )}
         <section className="border-b border-rule bg-[#eeeae0] py-10 sm:py-14">
           <div className={wrap}>
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">

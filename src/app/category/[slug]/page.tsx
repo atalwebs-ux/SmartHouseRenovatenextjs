@@ -1,30 +1,37 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { categories, getArticlesByCategorySlug, getCategoryBySlug } from '@/data/articles'
+import { readCmsData } from '@/lib/cms'
 import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
 
-export function generateStaticParams() {
-  return [{ slug: 'all' }, ...categories.map((c) => ({ slug: c.slug }))]
-}
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const title = getCategoryBySlug(slug)
-  if (!title) return { title: 'Category Not Found | SmartHouseRenovate' }
+  const cms = readCmsData()
+  if (slug === 'all') {
+    return {
+      title: 'All Articles | SmartHouseRenovate',
+      description: 'Browse all home improvement, DIY, renovation, smart home, and interior design guides.',
+    }
+  }
+  const cat = cms.categories.find((c) => c.slug === slug)
+  if (!cat) return { title: 'Category Not Found | SmartHouseRenovate' }
   return {
-    title: `${title} | SmartHouseRenovate`,
-    description: `Browse practical ${title.toLowerCase()} guides, tutorials, and home improvement articles.`,
+    title: cat.seoTitle || `${cat.label} | SmartHouseRenovate`,
+    description: cat.seoDescription || `Browse practical ${cat.label.toLowerCase()} guides and tutorials.`,
   }
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const title = getCategoryBySlug(slug)
-  if (!title) notFound()
+  const cms = readCmsData()
+  const cat = slug === 'all' ? null : cms.categories.find((c) => c.slug === slug)
+  if (slug !== 'all' && !cat) notFound()
 
-  const items = getArticlesByCategorySlug(slug)
+  const title = slug === 'all' ? 'All Articles' : cat!.label
+  const items = slug === 'all' ? cms.blogs : cms.blogs.filter((b) => b.category === title)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -49,13 +56,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
               >
                 All Articles
               </Link>
-              {categories.map((cat) => (
+              {cms.categories.map((c) => (
                 <Link
-                  key={cat.slug}
-                  href={`/category/${cat.slug}`}
-                  className={`border px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${slug === cat.slug ? 'border-forest bg-forest text-white' : 'border-rule bg-ivory text-forest hover:border-beige hover:bg-white'}`}
+                  key={c.slug}
+                  href={`/category/${c.slug}`}
+                  className={`border px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${slug === c.slug ? 'border-forest bg-forest text-white' : 'border-rule bg-ivory text-forest hover:border-beige hover:bg-white'}`}
                 >
-                  {cat.label}
+                  {c.label}
                 </Link>
               ))}
             </div>
@@ -67,7 +74,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
             {items.map((article) => (
               <article key={article.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                 <Link href={`/blog/${article.id}`} className="flex h-full w-full flex-col text-left">
-                  <Photo image={article.image} className="aspect-[1.52] w-full" />
+                  <Photo image={article.image} alt={article.title} className="aspect-[1.52] w-full" />
                   <div className="flex grow flex-col px-5 pt-5 pb-4 sm:px-6">
                     <p className={eyebrow}>{article.category}</p>
                     <h2 className="mt-2 font-display text-[23px] leading-[1.24] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">{article.title}</h2>
