@@ -1,12 +1,16 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { NextResponse } from 'next/server'
+import { verifyAdminSession } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
 const ALLOWED_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.svg'])
 
 export async function POST(request: Request) {
+  if (!(await verifyAdminSession())) {
+    return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 })
+  }
   try {
     const formData = await request.formData()
     const file = formData.get('file')

@@ -83,9 +83,17 @@ const emptyGallery = (defaultCat: string): CmsGalleryItem => ({
   relatedImages: [],
 })
 
-export default function AdminClient({ initialData }: { initialData: CmsData }) {
-  const [authed, setAuthed] = useState(false)
+export default function AdminClient({
+  initialData,
+  initialAuthed = false,
+}: {
+  initialData: CmsData
+  initialAuthed?: boolean
+}) {
+  const [authed, setAuthed] = useState(initialAuthed)
+  const [username, setUsername] = useState('')
   const [pass, setPass] = useState('')
+  const [loggingIn, setLoggingIn] = useState(false)
   const [authError, setAuthError] = useState('')
   const [view, setView] = useState<NavView>('dashboard')
   const [data, setData] = useState<CmsData>(initialData)
@@ -114,12 +122,6 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
   // Page SEO state
   const [selectedPagePath, setSelectedPagePath] = useState<string>(initialData.pages[0]?.path || '/')
 
-  useEffect(() => {
-    if (typeof window !== 'undefined' && sessionStorage.getItem('shr_admin') === '1') {
-      setAuthed(true)
-    }
-  }, [])
-
   const saveCms = async (next: CmsData, message: string) => {
     setSaving(true)
     setStatus('')
@@ -143,15 +145,45 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
     }
   }
 
-  const handleLogin = (e: FormEvent) => {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault()
-    if (pass === 'admin123' || pass === 'smarthouse') {
-      sessionStorage.setItem('shr_admin', '1')
+    setLoggingIn(true)
+    setAuthError('')
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password: pass }),
+      })
+      const json = (await res.json()) as { ok?: boolean; error?: string }
+      if (!res.ok || !json.ok) {
+        setAuthError(json.error || 'Invalid username or password.')
+        return
+      }
+      const cmsRes = await fetch('/api/admin/cms')
+      if (cmsRes.ok) {
+        const cmsData = (await cmsRes.json()) as CmsData
+        setData(cmsData)
+        setBlogForm(emptyBlog(cmsData.categories[0]?.label))
+        setGalForm(emptyGallery(cmsData.categories[0]?.label))
+        setSelectedPagePath(cmsData.pages[0]?.path || '/')
+      }
+      setPass('')
       setAuthed(true)
-      setAuthError('')
-    } else {
-      setAuthError('Invalid passcode. Use admin123 for demo access.')
+    } catch {
+      setAuthError('Unable to reach server. Please try again.')
+    } finally {
+      setLoggingIn(false)
     }
+  }
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/logout', { method: 'POST' })
+    } catch {
+      // ignore
+    }
+    setAuthed(false)
   }
 
   const startNewArticle = () => {
@@ -338,26 +370,42 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
       <div className="flex min-h-screen flex-col items-center justify-center bg-ivory px-5">
         <div className="w-full max-w-[440px] border border-rule bg-white p-7 sm:p-9">
           <Brand />
-          <p className={`${eyebrow} mt-6`}>CMS &amp; SEO Control</p>
+          <p className={`${eyebrow} mt-6`}>Protected Area</p>
           <h1 className="mt-2 font-display text-[28px] text-forest">Admin Suite Sign In</h1>
           <p className="mt-2 text-sm text-muted">
-            Enter passcode (<code className="bg-[#eeeae0] px-1.5 py-0.5 text-forest">admin123</code>) to access the Admin Suite.
+            Sign in with your administrator credentials to manage content, gallery, and SEO.
           </p>
           <form onSubmit={handleLogin} className="mt-5 space-y-4">
             <div>
-              <label htmlFor="admin-pass" className="mb-1.5 block text-sm font-semibold text-forest">Passcode</label>
+              <label htmlFor="admin-user" className="mb-1.5 block text-sm font-semibold text-forest">Username</label>
+              <input
+                id="admin-user"
+                type="text"
+                required
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter username"
+                className="min-h-12 w-full border border-rule bg-ivory px-4 text-sm text-charcoal"
+              />
+            </div>
+            <div>
+              <label htmlFor="admin-pass" className="mb-1.5 block text-sm font-semibold text-forest">Password</label>
               <input
                 id="admin-pass"
                 type="password"
                 required
+                autoComplete="current-password"
                 value={pass}
                 onChange={(e) => setPass(e.target.value)}
-                placeholder="admin123"
+                placeholder="Enter password"
                 className="min-h-12 w-full border border-rule bg-ivory px-4 text-sm text-charcoal"
               />
             </div>
-            {authError && <p className="text-sm text-red-700">{authError}</p>}
-            <button type="submit" className={`${solid} w-full`}>Sign In to Admin Suite <Icon name="arrow" size={18} /></button>
+            {authError && <p role="alert" className="text-sm font-medium text-red-700">{authError}</p>}
+            <button type="submit" disabled={loggingIn} className={`${solid} w-full`}>
+              {loggingIn ? 'Signing In...' : 'Sign In to Admin Suite'} <Icon name="arrow" size={18} />
+            </button>
           </form>
           <Link href="/" className="mt-5 inline-block text-sm font-semibold text-forest underline">← Back to Home</Link>
         </div>
@@ -393,7 +441,7 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
             </Link>
             <button
               type="button"
-              onClick={() => { sessionStorage.removeItem('shr_admin'); setAuthed(false) }}
+              onClick={handleLogout}
               className="border border-red-300/40 bg-red-950/40 px-3.5 py-1.5 text-xs font-semibold text-red-100 hover:bg-red-900/60"
             >
               Logout
