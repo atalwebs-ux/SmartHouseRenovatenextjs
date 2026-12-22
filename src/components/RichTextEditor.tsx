@@ -2,14 +2,22 @@
 
 import { CKEditor } from '@ckeditor/ckeditor5-react'
 import {
+  AutoImage,
   BlockQuote,
   Bold,
   ClassicEditor,
   Code,
   CodeBlock,
   Essentials,
+  GeneralHtmlSupport,
   Heading,
   HorizontalLine,
+  Image,
+  ImageCaption,
+  ImageInsert,
+  ImageResize,
+  ImageStyle,
+  ImageToolbar,
   Italic,
   Link,
   List,
@@ -28,7 +36,7 @@ type Props = {
 
 export default function RichTextEditor({ value, onChange }: Props) {
   return (
-    <div className="ckeditor-wrap [&_.ck-editor__editable]:min-h-[300px] [&_.ck-editor__editable]:bg-white [&_.ck-editor__editable]:text-sm [&_.ck-editor__editable]:leading-7 [&_.ck-editor__editable]:text-charcoal">
+    <div className="ckeditor-wrap [&_.ck-editor__editable]:min-h-[340px] [&_.ck-editor__editable]:bg-white [&_.ck-editor__editable]:text-sm [&_.ck-editor__editable]:leading-7 [&_.ck-editor__editable]:text-charcoal">
       <CKEditor
         editor={ClassicEditor}
         data={value}
@@ -50,6 +58,14 @@ export default function RichTextEditor({ value, onChange }: Props) {
             TableToolbar,
             CodeBlock,
             HorizontalLine,
+            Image,
+            ImageCaption,
+            ImageResize,
+            ImageStyle,
+            ImageToolbar,
+            ImageInsert,
+            AutoImage,
+            GeneralHtmlSupport,
           ],
           toolbar: [
             'heading',
@@ -61,10 +77,11 @@ export default function RichTextEditor({ value, onChange }: Props) {
             'code',
             '|',
             'link',
+            'insertImage',
+            'insertTable',
             'bulletedList',
             'numberedList',
             '|',
-            'insertTable',
             'blockQuote',
             'codeBlock',
             'horizontalLine',
@@ -72,6 +89,16 @@ export default function RichTextEditor({ value, onChange }: Props) {
             'undo',
             'redo',
           ],
+          htmlSupport: {
+            allow: [
+              {
+                name: /.*/,
+                attributes: true,
+                classes: true,
+                styles: true,
+              },
+            ],
+          },
           heading: {
             options: [
               { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
@@ -79,6 +106,9 @@ export default function RichTextEditor({ value, onChange }: Props) {
               { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' },
               { model: 'heading4', view: 'h4', title: 'Heading 4', class: 'ck-heading_heading4' },
             ],
+          },
+          image: {
+            toolbar: ['imageTextAlternative', 'toggleImageCaption', 'imageStyle:inline', 'imageStyle:block', 'imageStyle:side'],
           },
           table: {
             contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'],

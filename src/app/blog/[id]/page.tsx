@@ -99,7 +99,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
             <div className="mt-9 space-y-6">
               {article.bodyHtml ? (
                 <div
-                  className="space-y-4 text-base leading-8 text-charcoal [&_blockquote]:border-l-2 [&_blockquote]:border-beige [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-6 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:text-forest [&_h3]:mt-5 [&_h3]:font-display [&_h3]:text-[22px] [&_h3]:text-forest [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
+                  className="space-y-4 text-base leading-8 text-charcoal [&_a]:font-semibold [&_a]:text-forest [&_a]:underline [&_a]:decoration-beige [&_blockquote]:border-l-2 [&_blockquote]:border-beige [&_blockquote]:pl-4 [&_blockquote]:italic [&_figcaption]:mt-2 [&_figcaption]:text-xs [&_figcaption]:text-muted [&_figure]:my-6 [&_h2]:mt-7 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:leading-tight [&_h2]:text-forest [&_h3]:mt-5 [&_h3]:font-display [&_h3]:text-[22px] [&_h3]:text-forest [&_h4]:mt-4 [&_h4]:font-display [&_h4]:text-[19px] [&_h4]:text-forest [&_hr]:my-6 [&_hr]:border-rule [&_img]:my-4 [&_img]:h-auto [&_img]:max-w-full [&_img]:border [&_img]:border-rule [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_table]:my-6 [&_table]:w-full [&_table]:border-collapse [&_table]:border [&_table]:border-rule [&_td]:border [&_td]:border-rule [&_td]:p-3 [&_td]:text-sm [&_th]:border [&_th]:border-rule [&_th]:bg-[#eeeae0] [&_th]:p-3 [&_th]:text-left [&_th]:text-sm [&_th]:font-semibold [&_th]:text-forest [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
                   dangerouslySetInnerHTML={{ __html: article.bodyHtml }}
                 />
               ) : null}
