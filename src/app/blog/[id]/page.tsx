@@ -237,6 +237,37 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
           </div>
         </article>
 
+        {/* Bottom Customizable CTA Strip */}
+        <section className="bg-forest py-10 text-ivory sm:py-12">
+          <div className={`${wrap} flex flex-col items-start justify-between gap-6 md:flex-row md:items-center`}>
+            <div className="max-w-[700px]">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.19em] text-[#f0cfaa]">{article.category}</p>
+              <h2 className="mt-2 font-display text-[28px] leading-tight tracking-[-0.025em] sm:text-[34px]">
+                {article.ctaStrip?.title || 'Ready to Start Your Next Home Project?'}
+              </h2>
+              <p className="mt-2 text-sm leading-7 text-ivory/90 sm:text-base">
+                {article.ctaStrip?.description ||
+                  'Explore more practical DIY guides, renovation tips, and room-by-room inspiration.'}
+              </p>
+            </div>
+            {(() => {
+              const href = article.ctaStrip?.buttonLink || `/category/${catSlug}`
+              const label = article.ctaStrip?.buttonText || 'Explore All Guides'
+              const btnClass =
+                'inline-flex min-h-12 shrink-0 items-center justify-center gap-2 bg-[#d9b38c] px-6 py-3 text-sm font-semibold text-deep transition-colors hover:bg-[#edc9a3]'
+              return href.startsWith('http') ? (
+                <a href={href} target="_blank" rel="noopener noreferrer" className={btnClass}>
+                  {label} <Icon name="arrow" size={18} />
+                </a>
+              ) : (
+                <Link href={href} className={btnClass}>
+                  {label} <Icon name="arrow" size={18} />
+                </Link>
+              )
+            })()}
+          </div>
+        </section>
+
         <section className="border-t border-rule bg-[#efede4] py-12 sm:py-16">
           <div className={wrap}>
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">

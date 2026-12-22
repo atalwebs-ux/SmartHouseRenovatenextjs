@@ -47,6 +47,12 @@ const emptyBlog = (defaultCat: string): CmsBlog => ({
   tips: [''],
   bodyHtml: '<h2>Where to Start</h2><p>Write your detailed home improvement guide here...</p>',
   sections: [{ heading: '', paragraphs: '', takeaway: '', quote: '' }],
+  ctaStrip: {
+    title: 'Ready to Start Your Next Home Project?',
+    description: 'Explore more practical DIY guides, renovation tips, and room-by-room inspiration.',
+    buttonText: 'Explore All Guides',
+    buttonLink: '/category/all',
+  },
   seo: {
     seoTitle: '',
     seoDescription: '',
@@ -198,6 +204,14 @@ export default function AdminClient({
     setBlogForm({
       ...emptyBlog(data.categories[0]?.label),
       ...b,
+      ctaStrip: {
+        title: b.ctaStrip?.title || 'Ready to Start Your Next Home Project?',
+        description:
+          b.ctaStrip?.description ||
+          'Explore more practical DIY guides, renovation tips, and room-by-room inspiration.',
+        buttonText: b.ctaStrip?.buttonText || 'Explore All Guides',
+        buttonLink: b.ctaStrip?.buttonLink || '/category/all',
+      },
       seo: { ...emptyBlog(data.categories[0]?.label).seo, ...b.seo },
       sections: b.sections?.length ? b.sections : [{ heading: '', paragraphs: '', takeaway: '', quote: '' }],
       bodyHtml:
@@ -987,6 +1001,49 @@ export default function AdminClient({
                     onChange={(e) => setBlogForm({ ...blogForm, tips: e.target.value.split('\n') })}
                     className="w-full border border-rule bg-ivory p-3 text-sm"
                   />
+                </div>
+
+                <div className="mt-6 border-t border-rule pt-5">
+                  <p className={eyebrow}>Bottom CTA Strip (Shown at Bottom of Blog Detail Page)</p>
+                  <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-semibold uppercase text-forest">Strip Title</label>
+                      <input
+                        value={blogForm.ctaStrip?.title || ''}
+                        onChange={(e) => setBlogForm({ ...blogForm, ctaStrip: { ...blogForm.ctaStrip, title: e.target.value } })}
+                        placeholder="Ready to Start Your Next Home Project?"
+                        className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-semibold uppercase text-forest">Strip Description / Content</label>
+                      <textarea
+                        rows={2}
+                        value={blogForm.ctaStrip?.description || ''}
+                        onChange={(e) => setBlogForm({ ...blogForm, ctaStrip: { ...blogForm.ctaStrip, description: e.target.value } })}
+                        placeholder="Explore more practical DIY guides, renovation tips, and room-by-room inspiration."
+                        className="w-full border border-rule bg-ivory p-3 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold uppercase text-forest">CTA Button Text</label>
+                      <input
+                        value={blogForm.ctaStrip?.buttonText || ''}
+                        onChange={(e) => setBlogForm({ ...blogForm, ctaStrip: { ...blogForm.ctaStrip, buttonText: e.target.value } })}
+                        placeholder="Explore All Guides"
+                        className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold uppercase text-forest">CTA Button Link</label>
+                      <input
+                        value={blogForm.ctaStrip?.buttonLink || ''}
+                        onChange={(e) => setBlogForm({ ...blogForm, ctaStrip: { ...blogForm.ctaStrip, buttonLink: e.target.value } })}
+                        placeholder="/category/all or https://..."
+                        className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm"
+                      />
+                    </div>
+                  </div>
                 </div>
               </section>
 

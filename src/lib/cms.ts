@@ -32,6 +32,13 @@ export type BlogSection = {
   quote?: string
 }
 
+export type BlogCtaStrip = {
+  title?: string
+  description?: string
+  buttonText?: string
+  buttonLink?: string
+}
+
 export type CmsBlog = Omit<Article, 'image'> & {
   image: string
   imageAlt?: string
@@ -42,6 +49,7 @@ export type CmsBlog = Omit<Article, 'image'> & {
   tags?: string[]
   bodyHtml?: string
   sections?: BlogSection[]
+  ctaStrip?: BlogCtaStrip
   body?: string
   seo?: BlogSeo
 }
