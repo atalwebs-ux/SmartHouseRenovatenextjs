@@ -238,37 +238,48 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
         </article>
 
         {/* Bottom Customizable CTA Strip */}
-        <section className={`${wrap} pb-12 sm:pb-16`}>
-          <div className="relative overflow-hidden border border-[#b78b62]/40 bg-gradient-to-br from-deep via-forest to-[#213026] p-8 text-ivory shadow-xl sm:p-12">
-            <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-              <div className="max-w-[680px]">
-                <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#e1bc97]">
-                  <span className="h-px w-8 bg-[#e1bc97]" />
-                  {article.category}
-                </p>
-                <h2 className="mt-3 font-display text-[28px] leading-[1.15] tracking-[-0.02em] text-ivory sm:text-[36px]">
-                  {article.ctaStrip?.title || 'Ready to Start Your Next Home Project?'}
-                </h2>
-                <p className="mt-3 text-sm leading-7 text-[#e5dfd0] sm:text-base">
-                  {article.ctaStrip?.description ||
-                    'Explore more practical DIY guides, renovation tips, and room-by-room inspiration.'}
-                </p>
+        <section className={`${wrap} pb-14 sm:pb-16`}>
+          <div className="border border-[#b78b62]/45 bg-[#1f2c23] p-2 shadow-2xl sm:p-2.5">
+            <div className="relative overflow-hidden border border-[#e1bc97]/25 bg-gradient-to-br from-deep via-forest to-[#1d2a21] px-6 py-9 text-ivory sm:px-12 sm:py-12">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(225,188,151,0.16),transparent_55%)]"
+              />
+              <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+                <div className="max-w-[640px]">
+                  <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#e1bc97]">
+                    <span className="h-px w-8 bg-[#e1bc97]" />
+                    <span>{article.category}</span>
+                  </p>
+                  <h2 className="mt-3.5 font-display text-[28px] leading-[1.14] tracking-[-0.02em] text-ivory sm:text-[38px]">
+                    {article.ctaStrip?.title || 'Ready to Start Your Next Home Project?'}
+                  </h2>
+                  <p className="mt-3.5 max-w-[580px] text-[15px] leading-7 text-[#dfd9c9] sm:text-base">
+                    {article.ctaStrip?.description ||
+                      'Explore more practical DIY guides, renovation tips, and room-by-room inspiration.'}
+                  </p>
+                </div>
+                <div className="flex w-full flex-col items-start gap-2.5 lg:w-auto lg:items-end lg:border-l lg:border-[#e1bc97]/20 lg:pl-10">
+                  {(() => {
+                    const href = article.ctaStrip?.buttonLink || `/category/${catSlug}`
+                    const label = article.ctaStrip?.buttonText || 'Explore All Guides'
+                    const btnClass =
+                      'inline-flex min-h-13 w-full items-center justify-center gap-3 bg-[#e1bc97] px-8 py-3.5 text-sm font-semibold tracking-wide text-[#1d2a21] shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f0d6b9] sm:w-auto'
+                    return href.startsWith('http') ? (
+                      <a href={href} target="_blank" rel="noopener noreferrer" className={btnClass}>
+                        {label} <Icon name="arrow" size={18} />
+                      </a>
+                    ) : (
+                      <Link href={href} className={btnClass}>
+                        {label} <Icon name="arrow" size={18} />
+                      </Link>
+                    )
+                  })()}
+                  <span className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#e1bc97]/75">
+                    SmartHouseRenovate Editorial
+                  </span>
+                </div>
               </div>
-              {(() => {
-                const href = article.ctaStrip?.buttonLink || `/category/${catSlug}`
-                const label = article.ctaStrip?.buttonText || 'Explore All Guides'
-                const btnClass =
-                  'inline-flex min-h-13 shrink-0 items-center justify-center gap-3 border border-[#f0cfaa]/40 bg-[#e1bc97] px-7 py-3.5 text-sm font-semibold tracking-wide text-deep shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#edd2b5]'
-                return href.startsWith('http') ? (
-                  <a href={href} target="_blank" rel="noopener noreferrer" className={btnClass}>
-                    {label} <Icon name="arrow" size={18} />
-                  </a>
-                ) : (
-                  <Link href={href} className={btnClass}>
-                    {label} <Icon name="arrow" size={18} />
-                  </Link>
-                )
-              })()}
             </div>
           </div>
         </section>
