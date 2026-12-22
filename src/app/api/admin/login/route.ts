@@ -9,6 +9,13 @@ export async function POST(request: Request) {
     const username = String(body.username || '')
     const password = String(body.password || '')
 
+    if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+      return NextResponse.json(
+        { ok: false, error: 'ADMIN_USERNAME / ADMIN_PASSWORD not configured in environment.' },
+        { status: 500 },
+      )
+    }
+
     if (!verifyCredentials(username, password)) {
       return NextResponse.json({ ok: false, error: 'Invalid username or password.' }, { status: 401 })
     }

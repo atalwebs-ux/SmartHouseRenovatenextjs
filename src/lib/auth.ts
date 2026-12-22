@@ -5,10 +5,13 @@ export const ADMIN_COOKIE_NAME = 'shr_admin_session'
 
 function getSecret(): string {
   const secret = process.env.ADMIN_SESSION_SECRET
-  if (!secret) {
-    throw new Error('Missing ADMIN_SESSION_SECRET environment variable')
+  if (secret) return secret
+  const user = process.env.ADMIN_USERNAME || ''
+  const pass = process.env.ADMIN_PASSWORD || ''
+  if (!user || !pass) {
+    throw new Error('Admin credentials are not configured in environment variables.')
   }
-  return secret
+  return crypto.createHash('sha256').update(`${user}:${pass}:shr-session`).digest('hex')
 }
 
 function safeEqual(a: string, b: string): boolean {
