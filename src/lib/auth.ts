@@ -4,7 +4,11 @@ import { cookies } from 'next/headers'
 export const ADMIN_COOKIE_NAME = 'shr_admin_session'
 
 function getSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET || 'shr-fallback-change-in-env'
+  const secret = process.env.ADMIN_SESSION_SECRET
+  if (!secret) {
+    throw new Error('Missing ADMIN_SESSION_SECRET environment variable')
+  }
+  return secret
 }
 
 function safeEqual(a: string, b: string): boolean {
