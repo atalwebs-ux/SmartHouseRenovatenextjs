@@ -302,13 +302,35 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
     setData((prev) => ({ ...prev, globalSeo: { ...globalSeo, ...patch } }))
   }
 
-  const handleImageFileUpload = (file: File | undefined, onDone: (dataUrl: string) => void) => {
+  const handleImageFileUpload = async (file: File | undefined, onDone: (url: string) => void) => {
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === 'string') onDone(reader.result)
+    setSaving(true)
+    setStatus('Uploading image to /uploads...')
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: formData })
+      const json = (await res.json()) as { ok?: boolean; url?: string; error?: string }
+      if (json.ok && json.url) {
+        onDone(json.url)
+        setStatus(`Image uploaded: ${json.url}`)
+      } else {
+        setStatus(`Upload failed: ${json.error || 'Unknown error'}`)
+      }
+    } catch {
+      setStatus('Upload failed due to network error.')
+    } finally {
+      setSaving(false)
     }
-    reader.readAsDataURL(file)
+  }
+
+  const handleMultiRelatedUpload = async (files: FileList | null) => {
+    if (!files || files.length === 0) return
+    for (const file of Array.from(files)) {
+      await handleImageFileUpload(file, (url) => {
+        setGalForm((prev) => ({ ...prev, relatedImages: [...(prev.relatedImages || []), url] }))
+      })
+    }
   }
 
   if (!authed) {
@@ -1261,16 +1283,29 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
                   <p className="mt-1 text-xs text-muted">
                     Add as many related image URLs as you want. These stay hidden from the main Gallery grid and only appear inside the lightbox Related Shots panel.
                   </p>
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     <input
                       value={newRelatedUrl}
                       onChange={(e) => setNewRelatedUrl(e.target.value)}
                       placeholder="Paste related image URL (https://...)"
-                      className="min-h-10 flex-1 border border-rule bg-ivory px-3 text-sm"
+                      className="min-h-10 min-w-[200px] flex-1 border border-rule bg-ivory px-3 text-sm"
                     />
-                    <button type="button" onClick={handleAddRelatedUrl} className="border border-forest bg-forest px-4 text-xs font-semibold text-white hover:bg-deep">
+                    <button type="button" onClick={handleAddRelatedUrl} className="border border-forest bg-forest px-4 py-2 text-xs font-semibold text-white hover:bg-deep">
                       + Add Shot
                     </button>
+                    <label className="inline-flex cursor-pointer items-center border border-forest bg-white px-3 py-2 text-xs font-semibold text-forest hover:bg-ivory">
+                      Upload Shots
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        onChange={(e) => {
+                          void handleMultiRelatedUpload(e.target.files)
+                          e.target.value = ''
+                        }}
+                      />
+                    </label>
                   </div>
                   {(galForm.relatedImages || []).length > 0 && (
                     <div className="mt-3 grid grid-cols-3 gap-2">
@@ -1295,7 +1330,10 @@ export default function AdminClient({ initialData }: { initialData: CmsData }) {
               </form>
 
               <div className="space-y-3">
-                <h2 className="font-display text-[22px] text-forest">Gallery Items ({data.gallery.length})</h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-[22px] text-forest">Gallery Items ({data.gallery.length})</h2>
+                  <Link href="/gallery" className="text-xs font-semibold text-forest underline">View Gallery ↗</Link>
+                </div>
                 <div className="grid max-h-[760px] gap-3 overflow-auto pr-1 sm:grid-cols-2">
                   {data.gallery.map((item) => (
                     <div key={item.id} className="flex flex-col border border-rule bg-white p-3">
