@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { categorySlug } from '@/data/articles'
-import { buildBlogSchemas, readCmsData } from '@/lib/cms'
+import { buildBlogSchemas, readCmsDataAsync } from '@/lib/cms'
 import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, textLink, wrap } from '@/components/styles'
 
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
-  const cms = readCmsData()
+  const cms = await readCmsDataAsync()
   const article = cms.blogs.find((b) => b.id === id)
   if (!article) return { title: 'Article Not Found | SmartHouseRenovate' }
   return {
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const cms = readCmsData()
+  const cms = await readCmsDataAsync()
   const article = cms.blogs.find((b) => b.id === id)
   if (!article) notFound()
 

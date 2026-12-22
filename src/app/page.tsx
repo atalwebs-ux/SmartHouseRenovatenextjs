@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import SmartHouseClient from '@/components/SmartHouseClient'
-import { getPageSeo } from '@/lib/cms'
+import { readCmsDataAsync } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = getPageSeo('/')
+  const cms = await readCmsDataAsync()
+  const seo = cms.pages.find((p) => p.path === '/')
   return {
     title: seo?.title || 'SmartHouseRenovate | Home Improvement, DIY & Design Ideas',
     description:
@@ -17,14 +18,15 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function HomePage() {
-  const seo = getPageSeo('/')
+export default async function HomePage() {
+  const cms = await readCmsDataAsync()
+  const seo = cms.pages.find((p) => p.path === '/')
   return (
     <>
       {seo?.customSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: seo.customSchema }} />
       )}
-      <SmartHouseClient />
+      <SmartHouseClient blogs={cms.blogs} categories={cms.categories} />
     </>
   )
 }

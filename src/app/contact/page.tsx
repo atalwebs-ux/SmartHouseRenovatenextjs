@@ -3,12 +3,12 @@ import Link from 'next/link'
 import ContactForm from '@/components/ContactForm'
 import { Icon, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeo } from '@/lib/cms'
+import { getPageSeoAsync } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = getPageSeo('/contact')
+  const seo = await getPageSeoAsync('/contact')
   return {
     title: seo?.title || 'Contact Us | SmartHouseRenovate',
     description:
@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function ContactPage() {
-  const seo = getPageSeo('/contact')
+export default async function ContactPage() {
+  const seo = await getPageSeoAsync('/contact')
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />

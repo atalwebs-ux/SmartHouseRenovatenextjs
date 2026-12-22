@@ -1,11 +1,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import type { RowDataPacket } from 'mysql2'
 import {
   categories as defaultCategories,
   uniqueLibrary as defaultArticles,
   type Article,
 } from '@/data/articles'
 import { galleryItems as defaultGallery, type GalleryItem } from '@/data/gallery'
+import { getPool } from '@/lib/db'
 
 export type BlogSeo = {
   seoTitle?: string
@@ -44,19 +46,6 @@ export type CmsBlog = Omit<Article, 'image'> & {
   seo?: BlogSeo
 }
 
-export type GlobalSeoConfig = {
-  siteName: string
-  titleTemplate: string
-  defaultTitle: string
-  defaultDescription: string
-  baseUrl: string
-  defaultOgImage: string
-  twitterHandle: string
-  robotsDirective: string
-  gscCode: string
-  ga4Id: string
-}
-
 export type CmsCategory = {
   label: string
   nav: string
@@ -83,6 +72,19 @@ export type PageSeoConfig = {
   schemaTypes?: string[]
   customSchema: string
   extraSchemas?: string[]
+}
+
+export type GlobalSeoConfig = {
+  siteName: string
+  titleTemplate: string
+  defaultTitle: string
+  defaultDescription: string
+  baseUrl: string
+  defaultOgImage: string
+  twitterHandle: string
+  robotsDirective: string
+  gscCode: string
+  ga4Id: string
 }
 
 export type CmsData = {
@@ -269,6 +271,255 @@ function buildDefaultData(): CmsData {
   }
 }
 
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .trim()
+}
+
+function cleanWpHtml(raw: string): string {
+  return raw
+    .replace(/<!--\s*\/?wp:[^>]*-->/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+function stripTags(html: string): string {
+  return decodeHtmlEntities(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '))
+}
+
+function guessIcon(slug: string): string {
+  if (slug.includes('diy')) return 'diy'
+  if (slug.includes('renovat')) return 'renovation'
+  if (slug.includes('kitchen')) return 'kitchen'
+  if (slug.includes('decor')) return 'decor'
+  if (slug.includes('smart')) return 'smart'
+  return 'improvement'
+}
+
+function guessRoom(title: string): string {
+  const t = title.toLowerCase()
+  if (t.includes('kitchen') || t.includes('island')) return 'Kitchen'
+  if (t.includes('bath') || t.includes('shower') || t.includes('vanity') || t.includes('sink')) return 'Bathroom'
+  if (t.includes('bed')) return 'Bedroom'
+  if (t.includes('living') || t.includes('wall') || t.includes('floor') || t.includes('drywall')) return 'Living Room'
+  if (t.includes('patio') || t.includes('backyard')) return 'Backyard'
+  if (t.includes('basement')) return 'Basement'
+  return 'Home'
+}
+
+function fallbackLocalImage(room: string): string {
+  if (room === 'Kitchen') return 'kitchen'
+  if (room === 'Bathroom') return 'bathroom'
+  if (room === 'Bedroom') return 'bedroom'
+  if (room === 'Backyard') return 'backyard'
+  return 'living'
+}
+
+async function importFromWordPressTables(): Promise<CmsData | null> {
+  const pool = getPool()
+  const [tables] = await pool.query<RowDataPacket[]>("SHOW TABLES LIKE 'wp_posts'")
+  if (!tables.length) return null
+
+  const [catRows] = await pool.query<RowDataPacket[]>(
+    "SELECT t.term_id, t.name, t.slug, tt.description FROM wp_terms t JOIN wp_term_taxonomy tt ON t.term_id = tt.term_id WHERE tt.taxonomy = 'category' ORDER BY tt.count DESC",
+  )
+
+  const wpCategories: CmsCategory[] = catRows.map((c) => {
+    const label = decodeHtmlEntities(String(c.name))
+    const slug = String(c.slug)
+    return {
+      label,
+      nav: label,
+      icon: guessIcon(slug),
+      slug,
+      description: String(c.description || '') || `Browse practical ${label.toLowerCase()} guides and ideas.`,
+      seoTitle: `${label} | SmartHouseRenovate`,
+      seoDescription: `Explore ${label.toLowerCase()} guides, tips, and inspiration.`,
+    }
+  })
+
+  if (!wpCategories.some((c) => c.slug === 'smart-home')) {
+    wpCategories.push({
+      label: 'Smart Home',
+      nav: 'Smart Home',
+      icon: 'smart',
+      slug: 'smart-home',
+      description: 'Smart lighting, home security, automation, and energy efficiency.',
+      seoTitle: 'Smart Home | SmartHouseRenovate',
+      seoDescription: 'Smart home lighting, security, and energy efficiency ideas.',
+    })
+  }
+
+  const [postRows] = await pool.query<RowDataPacket[]>(
+    "SELECT p.ID, p.post_title, p.post_name, p.post_excerpt, p.post_content, p.post_date, p.post_modified, u.display_name AS author_name FROM wp_posts p LEFT JOIN wp_users u ON p.post_author = u.ID WHERE p.post_status = 'publish' AND p.post_type = 'post' ORDER BY p.post_date DESC",
+  )
+
+  const [relRows] = await pool.query<RowDataPacket[]>(
+    "SELECT tr.object_id, t.name FROM wp_term_relationships tr JOIN wp_term_taxonomy tt ON tr.term_taxonomy_id = tt.term_taxonomy_id JOIN wp_terms t ON tt.term_id = t.term_id WHERE tt.taxonomy = 'category'",
+  )
+  const catByPost = new Map<number, string>()
+  for (const r of relRows) {
+    if (!catByPost.has(Number(r.object_id))) {
+      catByPost.set(Number(r.object_id), decodeHtmlEntities(String(r.name)))
+    }
+  }
+
+  const [metaRows] = await pool.query<RowDataPacket[]>(
+    "SELECT post_id, meta_key, meta_value FROM wp_postmeta WHERE meta_key IN ('_thumbnail_id', 'rank_math_title', 'rank_math_description', 'rank_math_focus_keyword')",
+  )
+  const metaByPost = new Map<number, Record<string, string>>()
+  const thumbIds = new Set<number>()
+  for (const m of metaRows) {
+    const pid = Number(m.post_id)
+    const entry = metaByPost.get(pid) || {}
+    entry[String(m.meta_key)] = String(m.meta_value || '')
+    metaByPost.set(pid, entry)
+    if (m.meta_key === '_thumbnail_id' && m.meta_value) {
+      thumbIds.add(Number(m.meta_value))
+    }
+  }
+
+  const thumbUrlById = new Map<number, string>()
+  if (thumbIds.size > 0) {
+    const ids = Array.from(thumbIds).join(',')
+    const [attRows] = await pool.query<RowDataPacket[]>(
+      `SELECT ID, guid FROM wp_posts WHERE ID IN (${ids})`,
+    )
+    for (const a of attRows) {
+      const url = String(a.guid || '').replace(/^http:\/\//i, 'https://')
+      if (url) thumbUrlById.set(Number(a.ID), url)
+    }
+  }
+
+  const wpBlogs: CmsBlog[] = postRows.map((p, index) => {
+    const pid = Number(p.ID)
+    const title = decodeHtmlEntities(String(p.post_title))
+    const slug = String(p.post_name || `post-${pid}`)
+    const bodyHtml = cleanWpHtml(String(p.post_content || ''))
+    const plain = stripTags(bodyHtml)
+    const meta = metaByPost.get(pid) || {}
+    const excerpt = decodeHtmlEntities(String(p.post_excerpt || '')) || meta.rank_math_description || `${plain.slice(0, 165).trim()}...`
+    const category = catByPost.get(pid) || 'Home Improvement'
+    const room = guessRoom(title)
+    const thumbId = Number(meta._thumbnail_id || 0)
+    const image = thumbUrlById.get(thumbId) || fallbackLocalImage(room)
+    const words = plain ? plain.split(' ').length : 600
+    const time = Math.max(3, Math.round(words / 220))
+    const date = new Date(String(p.post_date)).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    })
+    const updatedDate = new Date(String(p.post_modified || p.post_date)).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    })
+
+    return {
+      id: slug,
+      title,
+      category,
+      room,
+      image,
+      imageAlt: title,
+      time,
+      reads: Math.max(1200, 5200 - index * 210),
+      author: String(p.author_name || 'SmartHouseRenovate Team'),
+      authorRole: 'Home Improvement Editor',
+      date,
+      updatedDate,
+      featured: index < 3,
+      tags: [category, room],
+      intro: excerpt,
+      tips: [],
+      bodyHtml,
+      seo: {
+        seoTitle: decodeHtmlEntities(meta.rank_math_title || `${title} | SmartHouseRenovate`),
+        seoDescription: decodeHtmlEntities(meta.rank_math_description || excerpt),
+        seoKeywords: meta.rank_math_focus_keyword || `${category.toLowerCase()}, ${room.toLowerCase()}`,
+        canonicalUrl: `https://smarthouserenovate.com/blog/${slug}`,
+        ogTitle: decodeHtmlEntities(meta.rank_math_title || title),
+        ogDescription: decodeHtmlEntities(meta.rank_math_description || excerpt),
+        ogImage: image.startsWith('http') ? image : undefined,
+        robots: 'index, follow',
+        noIndex: false,
+        schemaType: 'BlogPosting',
+        schemaTypes: ['BlogPosting'],
+      },
+    }
+  })
+
+  const defaults = buildDefaultData()
+  return {
+    blogs: wpBlogs.length > 0 ? wpBlogs : defaults.blogs,
+    categories: wpCategories.length > 0 ? wpCategories : defaults.categories,
+    gallery: defaults.gallery,
+    pages: defaults.pages,
+    globalSeo: defaults.globalSeo,
+  }
+}
+
+export async function readCmsDataAsync(): Promise<CmsData> {
+  try {
+    const pool = getPool()
+    await pool.query(
+      'CREATE TABLE IF NOT EXISTS shr_cms_store (id VARCHAR(64) PRIMARY KEY, payload LONGTEXT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)',
+    )
+    const [rows] = await pool.query<RowDataPacket[]>(
+      "SELECT payload FROM shr_cms_store WHERE id = 'main' LIMIT 1",
+    )
+    if (rows.length > 0 && rows[0].payload) {
+      const parsed = JSON.parse(String(rows[0].payload)) as Partial<CmsData>
+      const defaults = buildDefaultData()
+      return {
+        blogs: Array.isArray(parsed.blogs) ? parsed.blogs : defaults.blogs,
+        categories: Array.isArray(parsed.categories) ? parsed.categories : defaults.categories,
+        gallery: Array.isArray(parsed.gallery) ? parsed.gallery : defaults.gallery,
+        pages: Array.isArray(parsed.pages) ? parsed.pages : defaults.pages,
+        globalSeo: parsed.globalSeo ?? defaults.globalSeo,
+      }
+    }
+
+    // First-time non-destructive seed: preserve existing WordPress blogs & categories if present!
+    const imported = await importFromWordPressTables()
+    const seed = imported ?? readCmsData()
+    await pool.query(
+      "INSERT IGNORE INTO shr_cms_store (id, payload) VALUES ('main', ?)",
+      [JSON.stringify(seed)],
+    )
+    writeCmsData(seed)
+    return seed
+  } catch {
+    return readCmsData()
+  }
+}
+
+export async function writeCmsDataAsync(data: CmsData): Promise<boolean> {
+  let dbSaved = false
+  try {
+    const pool = getPool()
+    await pool.query(
+      'CREATE TABLE IF NOT EXISTS shr_cms_store (id VARCHAR(64) PRIMARY KEY, payload LONGTEXT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)',
+    )
+    await pool.query(
+      "INSERT INTO shr_cms_store (id, payload) VALUES ('main', ?) ON DUPLICATE KEY UPDATE payload = VALUES(payload)",
+      [JSON.stringify(data)],
+    )
+    dbSaved = true
+  } catch {
+    dbSaved = false
+  }
+  const fileSaved = writeCmsData(data)
+  return dbSaved || fileSaved
+}
+
 export function readCmsData(): CmsData {
   try {
     if (fs.existsSync(DATA_FILE)) {
@@ -297,6 +548,11 @@ export function writeCmsData(data: CmsData): boolean {
   } catch {
     return false
   }
+}
+
+export async function getPageSeoAsync(pagePath: string): Promise<PageSeoConfig | undefined> {
+  const data = await readCmsDataAsync()
+  return data.pages.find((p) => p.path === pagePath)
 }
 
 export function getPageSeo(pagePath: string): PageSeoConfig | undefined {

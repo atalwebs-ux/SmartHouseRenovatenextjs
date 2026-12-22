@@ -3,39 +3,16 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import {
-  articles,
-  categories,
-  categorySlug,
-  featured,
-  guides,
-  renovationFeature,
-  repairsGuide,
-  roomInspiration,
-  smartHomeArticles,
-  toolsGuide,
-  uniqueLibrary,
-  type Article,
-} from '@/data/articles'
-import {
-  Heading,
-  Icon,
-  Photo,
-  SiteFooter,
-  SiteHeader,
-} from '@/components/SiteShell'
-import {
-  eyebrow,
-  solid,
-  textLink,
-  wrap,
-} from '@/components/styles'
+import { categorySlug, smartHomeArticles as fallbackSmartHome } from '@/data/articles'
+import type { CmsBlog, CmsCategory } from '@/lib/cms'
+import { Heading, Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
+import { eyebrow, solid, textLink, wrap } from '@/components/styles'
 
-function ArticleCard({ article }: { article: Article }) {
+function ArticleCard({ article }: { article: CmsBlog }) {
   return (
     <article className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
       <Link href={`/blog/${article.id}`} className="flex h-full w-full flex-col text-left">
-        <Photo image={article.image} className="aspect-[1.52] w-full" />
+        <Photo image={article.image} alt={article.imageAlt || article.title} className="aspect-[1.52] w-full" />
         <div className="flex grow flex-col px-5 pt-5 pb-4 sm:px-6">
           <p className={eyebrow}>{article.category}</p>
           <h3 className="mt-2 font-display text-[24px] leading-[1.24] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">
@@ -52,7 +29,20 @@ function ArticleCard({ article }: { article: Article }) {
   )
 }
 
-export default function SmartHouseClient() {
+function pickByCategories(blogs: CmsBlog[], matches: string[], count: number): CmsBlog[] {
+  const lowered = matches.map((m) => m.toLowerCase())
+  const primary = blogs.filter((b) => lowered.some((m) => b.category.toLowerCase().includes(m)))
+  const rest = blogs.filter((b) => !primary.includes(b))
+  return [...primary, ...rest].slice(0, count)
+}
+
+export default function SmartHouseClient({
+  blogs,
+  categories,
+}: {
+  blogs: CmsBlog[]
+  categories: CmsCategory[]
+}) {
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const catTrack = useRef<HTMLDivElement>(null)
@@ -80,9 +70,37 @@ export default function SmartHouseClient() {
     return () => window.cancelAnimationFrame(rafId)
   }, [])
 
-  const popularArticles = [...uniqueLibrary]
-    .sort((a, b) => b.reads - a.reads)
-    .slice(0, 5)
+  const featuredCards = (blogs.filter((b) => b.featured).length >= 3
+    ? blogs.filter((b) => b.featured)
+    : blogs
+  ).slice(0, 3)
+
+  const latestCards = blogs.slice(0, 6)
+  const renovationCards = pickByCategories(blogs, ['renovation', 'improvement', 'remodeling'], 3)
+  const smartCardsRaw = blogs.filter((b) => b.category.toLowerCase().includes('smart'))
+  const smartCards: CmsBlog[] =
+    smartCardsRaw.length >= 4
+      ? smartCardsRaw.slice(0, 4)
+      : [...smartCardsRaw, ...fallbackSmartHome.map((s) => ({ ...s }))].slice(0, 4)
+  const diyCards = pickByCategories(blogs, ['diy', 'improvement'], 4)
+  const popularArticles = [...blogs].sort((a, b) => b.reads - a.reads).slice(0, 5)
+
+  const roomGroups = [
+    { name: 'Living Room', fallbackImage: 'living' },
+    { name: 'Bedroom', fallbackImage: 'bedroom' },
+    { name: 'Kitchen', fallbackImage: 'kitchen' },
+    { name: 'Bathroom', fallbackImage: 'bathroom' },
+  ].map((r) => {
+    const matched = blogs.filter(
+      (b) => b.room.toLowerCase().includes(r.name.toLowerCase()) || b.title.toLowerCase().includes(r.name.toLowerCase()),
+    )
+    const links = (matched.length >= 2 ? matched : [...matched, ...blogs]).slice(0, 2)
+    return {
+      name: r.name,
+      image: matched[0]?.image || r.fallbackImage,
+      links,
+    }
+  })
 
   const subscribe = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -94,7 +112,7 @@ export default function SmartHouseClient() {
 
   return (
     <div id="home">
-      <SiteHeader />
+      <SiteHeader categories={categories} blogs={blogs} />
 
       <main id="main">
         <section aria-labelledby="hero-title" className={`${wrap} pt-6 sm:pt-9`}>
@@ -134,14 +152,14 @@ export default function SmartHouseClient() {
               const duplicate = index >= categories.length
               return (
                 <Link
-                  key={`${category.label}-${index}`}
+                  key={`${category.slug}-${index}`}
                   href={`/category/${category.slug}`}
                   tabIndex={duplicate ? -1 : undefined}
                   aria-hidden={duplicate || undefined}
                   className="group flex min-h-[117px] w-[190px] shrink-0 flex-col items-center justify-center gap-2.5 border border-rule bg-[#fbfaf7] px-3 py-3 text-center text-sm font-semibold text-forest transition-colors hover:border-beige hover:bg-white sm:w-[240px]"
                 >
                   <span className="grid size-11 place-items-center rounded-full bg-[#eee8db] text-forest group-hover:bg-[#e8dfcd]">
-                    <Icon name={category.icon} size={23} />
+                    <Icon name={category.icon || 'improvement'} size={23} />
                   </span>
                   {category.label}
                 </Link>
@@ -155,10 +173,10 @@ export default function SmartHouseClient() {
             <Heading tag="Featured Articles" title="Featured Home Ideas" />
           </div>
           <div className="grid gap-6 md:grid-cols-3">
-            {[featured, articles[0], articles[1]].map((item, idx) => (
+            {featuredCards.map((item, idx) => (
               <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                 <Link href={`/blog/${item.id}`} className="flex h-full flex-col">
-                  <Photo image={item.image} className="aspect-[1.38] w-full" />
+                  <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[1.38] w-full" />
                   <div className="flex grow flex-col items-start p-6 sm:p-7">
                     <p className={eyebrow}>{item.category}</p>
                     <h3 id={idx === 0 ? 'featured-heading' : undefined} className="mt-2.5 font-display text-[24px] leading-[1.2] tracking-[-0.02em] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4 sm:text-[26px]">
@@ -182,7 +200,7 @@ export default function SmartHouseClient() {
             <Link href="/category/all" className={textLink}>View All Articles <Icon name="arrow" size={18} /></Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {articles.slice(0, 6).map((article) => (
+            {latestCards.map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}
           </div>
@@ -191,20 +209,22 @@ export default function SmartHouseClient() {
         <section className="border-t border-rule bg-[#efede4] py-14 sm:py-16" aria-labelledby="renovation-heading">
           <div className={wrap}>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <Heading tag="Plan · Budget · Upgrade" title="Home Improvement & Renovation Ideas" text="Discover some of the most useful home decor ideas, budget-friendly home improvement tips, handy home repair techniques and home decor inspiration that will help you make a space you love." />
-              <Link href="/category/renovation" className={textLink}>More Renovation <Icon name="arrow" size={18} /></Link>
+              <Heading
+                tag="Plan · Budget · Upgrade"
+                title="Home Improvement & Renovation Ideas"
+                text="Discover some of the most useful home decor ideas, budget-friendly home improvement tips, handy home repair techniques and home decor inspiration that will help you make a space you love."
+              />
+              <Link href={`/category/${categories.find((c) => c.slug.includes('renovat'))?.slug || 'all'}`} className={textLink}>
+                More Renovation <Icon name="arrow" size={18} />
+              </Link>
             </div>
             <div className="mt-7 grid gap-6 md:grid-cols-3">
-              {[
-                { item: renovationFeature, tag: `${renovationFeature.category} · Plan` },
-                { item: guides[2], tag: `${guides[2].category} · Budget` },
-                { item: repairsGuide, tag: `${repairsGuide.category} · Upgrade` },
-              ].map(({ item, tag }, idx) => (
+              {renovationCards.map((item, idx) => (
                 <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                   <Link href={`/blog/${item.id}`} className="flex h-full flex-col text-left">
-                    <Photo image={item.image} className="aspect-[1.45] w-full" />
+                    <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[1.45] w-full" />
                     <div className="flex grow flex-col p-6">
-                      <p className={eyebrow}>{tag}</p>
+                      <p className={eyebrow}>{item.category} · {['Plan', 'Budget', 'Upgrade'][idx] || 'Guide'}</p>
                       <h3 id={idx === 0 ? 'renovation-heading' : undefined} className="mt-2.5 font-display text-[23px] leading-[1.22] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">
                         {item.title}
                       </h3>
@@ -223,14 +243,18 @@ export default function SmartHouseClient() {
 
         <section id="smart-home" className={`${wrap} scroll-mt-6 py-14 sm:py-16`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <Heading tag="Smart Home & Technology" title="Home Improvement Ideas to Make Your Home Smarter" text="Discover smart lighting, home security, daily automation and energy-efficient gadgets. Learn some home remodeling tips and home decor ideas to make your home smarter, comfier and stylish." />
+            <Heading
+              tag="Smart Home & Technology"
+              title="Home Improvement Ideas to Make Your Home Smarter"
+              text="Discover smart lighting, home security, daily automation and energy-efficient gadgets. Learn some home remodeling tips and home decor ideas to make your home smarter, comfier and stylish."
+            />
             <Link href="/category/smart-home" className={solid}>Explore Smart Home <Icon name="arrow" size={18} /></Link>
           </div>
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {smartHomeArticles.map((item) => (
+            {smartCards.map((item) => (
               <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                 <Link href={`/blog/${item.id}`} className="flex h-full w-full flex-col text-left">
-                  <Photo image={item.image} className="aspect-[1.45] w-full" />
+                  <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[1.45] w-full" />
                   <div className="flex grow flex-col p-5">
                     <p className={eyebrow}>{item.category}</p>
                     <h3 className="mt-2 font-display text-[20px] leading-[1.26] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">
@@ -251,21 +275,20 @@ export default function SmartHouseClient() {
         <section className="border-y border-rule bg-[#efede4] py-14 sm:py-16">
           <div className={wrap}>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <Heading tag="DIY Projects & Home Maintenance" title="Creative DIY Home Projects for Every Home" text="Explore beginner-friendly tutorials, simple repair ideas, and step-by-step DIY guides with the right tools and materials. Discover easy home improvement tips to make your space more functional, beautiful, and comfortable." />
+              <Heading
+                tag="DIY Projects & Home Maintenance"
+                title="Creative DIY Home Projects for Every Home"
+                text="Explore beginner-friendly tutorials, simple repair ideas, and step-by-step DIY guides with the right tools and materials. Discover easy home improvement tips to make your space more functional, beautiful, and comfortable."
+              />
               <Link href="/category/diy-projects" className={textLink}>More DIY Projects <Icon name="arrow" size={18} /></Link>
             </div>
             <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { article: guides[0], label: 'Step-by-Step Tutorial' },
-                { article: articles[0], label: 'Beginner-Friendly DIY' },
-                { article: repairsGuide, label: 'Repair & Maintenance' },
-                { article: toolsGuide, label: 'Tools & Materials' },
-              ].map(({ article, label }) => (
+              {diyCards.map((article) => (
                 <article key={article.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                   <Link href={`/blog/${article.id}`} className="flex h-full w-full flex-col text-left">
-                    <Photo image={article.image} className="aspect-[1.45] w-full" />
+                    <Photo image={article.image} alt={article.imageAlt || article.title} className="aspect-[1.45] w-full" />
                     <div className="flex grow flex-col p-5">
-                      <span className={eyebrow}>{label}</span>
+                      <span className={eyebrow}>{article.category}</span>
                       <h3 className="mt-2 font-display text-[21px] leading-[1.24] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">
                         {article.title}
                       </h3>
@@ -281,14 +304,18 @@ export default function SmartHouseClient() {
 
         <section className={`${wrap} py-14 sm:py-16`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <Heading tag="Interior Design & Inspiration" title="Home Improvement Ideas To Inspire Each Room" text="Discover creative room decor, innovative materials and effective ideas for your home decor with room specific tips and hints." />
+            <Heading
+              tag="Interior Design & Inspiration"
+              title="Home Improvement Ideas To Inspire Each Room"
+              text="Discover creative room decor, innovative materials and effective ideas for your home decor with room specific tips and hints."
+            />
             <Link href="/category/home-decor" className={textLink}>More Home Decor <Icon name="arrow" size={18} /></Link>
           </div>
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {roomInspiration.map((room) => (
+            {roomGroups.map((room) => (
               <article key={room.name} className="flex flex-col border border-rule bg-[#fbfaf7]">
-                <Link href={`/category/${categorySlug(room.links[0].category)}`} className="group relative block bg-forest text-white">
-                  <Photo image={room.image} className="aspect-[1.15]" />
+                <Link href={`/category/${categorySlug(room.links[0]?.category || 'all')}`} className="group relative block bg-forest text-white">
+                  <Photo image={room.image} alt={room.name} className="aspect-[1.15]" />
                   <div className="flex min-h-12 items-center justify-between gap-1 bg-deep px-4">
                     <span className="font-display text-lg">{room.name}</span>
                     <Icon name="up" size={16} />
@@ -357,7 +384,9 @@ export default function SmartHouseClient() {
               <h2 id="newsletter-title" className="mt-2 font-display text-[36px] leading-tight tracking-[-0.035em] sm:text-[43px]">
                 Fresh Ideas, Delivered.
               </h2>
-              <p className="mt-2 text-sm leading-6">Get a weekly dose of home improvement tips, DIY projects, beautiful room inspiration, and creative ideas to make your home feel special.</p>
+              <p className="mt-2 text-sm leading-6">
+                Get a weekly dose of home improvement tips, DIY projects, beautiful room inspiration, and creative ideas to make your home feel special.
+              </p>
             </div>
             <form onSubmit={subscribe}>
               <label htmlFor="newsletter-email" className="mb-2 block text-sm font-medium">Email address</label>

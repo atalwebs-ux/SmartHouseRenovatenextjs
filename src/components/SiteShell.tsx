@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { imagery, navigation, uniqueLibrary, categorySlug, type ImageKey } from '@/data/articles'
+import type { CmsBlog, CmsCategory } from '@/lib/cms'
 import { wrap, eyebrow, sectionTitle } from '@/components/styles'
 
 const icons: Record<string, ReactNode> = {
@@ -69,13 +70,41 @@ const pageLinks = [
   { label: 'Terms & Conditions', href: '/terms' },
 ]
 
-export function SiteHeader() {
+export function SiteHeader({
+  categories: propCategories,
+  blogs: propBlogs,
+}: {
+  categories?: CmsCategory[]
+  blogs?: CmsBlog[]
+} = {}) {
   const [menu, setMenu] = useState(false)
   const [catMenu, setCatMenu] = useState(false)
   const [mobileCatMenu, setMobileCatMenu] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [liveCategories, setLiveCategories] = useState<CmsCategory[]>(
+    propCategories ?? navigation.map((c) => ({ ...c })),
+  )
+  const [liveBlogs, setLiveBlogs] = useState<CmsBlog[]>(
+    propBlogs ?? uniqueLibrary.map((b) => ({ ...b })),
+  )
   const dialog = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    if (propCategories && propBlogs) return
+    let active = true
+    fetch('/api/admin/cms')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { categories?: CmsCategory[]; blogs?: CmsBlog[] } | null) => {
+        if (!active || !d) return
+        if (Array.isArray(d.categories) && d.categories.length) setLiveCategories(d.categories)
+        if (Array.isArray(d.blogs) && d.blogs.length) setLiveBlogs(d.blogs)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [propCategories, propBlogs])
 
   useEffect(() => {
     const node = dialog.current
@@ -88,8 +117,8 @@ export function SiteHeader() {
 
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
   const results = terms.length
-    ? uniqueLibrary.filter((item) => terms.every((word) => `${item.title} ${item.category} ${item.room} ${item.intro}`.toLowerCase().includes(word)))
-    : uniqueLibrary.slice(0, 5)
+    ? liveBlogs.filter((item) => terms.every((word) => `${item.title} ${item.category} ${item.room} ${item.intro}`.toLowerCase().includes(word)))
+    : liveBlogs.slice(0, 5)
 
   return <>
     <a className="sr-only z-50 bg-white p-3 text-forest focus:not-sr-only focus:absolute" href="#main">Skip to content</a>
@@ -103,7 +132,7 @@ export function SiteHeader() {
               Categories <Icon name="chevron" size={16} />
             </button>
             {catMenu && <div className="absolute top-full left-0 z-30 min-w-[230px] border border-rule bg-ivory py-2 shadow-lg">
-              {navigation.map((category) => <Link key={category.label} href={`/category/${categorySlug(category.label)}`} onClick={() => setCatMenu(false)} className="flex min-h-10 items-center px-4 text-sm font-medium text-charcoal hover:bg-white hover:text-forest">{category.nav}</Link>)}
+              {liveCategories.map((category) => <Link key={category.slug || category.label} href={`/category/${category.slug || categorySlug(category.label)}`} onClick={() => setCatMenu(false)} className="flex min-h-10 items-center px-4 text-sm font-medium text-charcoal hover:bg-white hover:text-forest">{category.nav || category.label}</Link>)}
               <Link href="/category/all" onClick={() => setCatMenu(false)} className="mt-1 flex min-h-10 items-center border-t border-rule px-4 text-sm font-semibold text-forest hover:bg-white">All Articles</Link>
             </div>}
           </div>
@@ -120,7 +149,7 @@ export function SiteHeader() {
           Categories <Icon name="chevron" size={16} />
         </button>
         {mobileCatMenu && <div className="border-l border-rule pl-4">
-          {navigation.map((category) => <Link key={category.label} href={`/category/${categorySlug(category.label)}`} onClick={() => { setMenu(false); setMobileCatMenu(false) }} className="flex min-h-10 items-center text-sm text-charcoal hover:text-forest">{category.nav}</Link>)}
+          {liveCategories.map((category) => <Link key={category.slug || category.label} href={`/category/${category.slug || categorySlug(category.label)}`} onClick={() => { setMenu(false); setMobileCatMenu(false) }} className="flex min-h-10 items-center text-sm text-charcoal hover:text-forest">{category.nav || category.label}</Link>)}
           <Link href="/category/all" onClick={() => { setMenu(false); setMobileCatMenu(false) }} className="flex min-h-10 items-center text-sm font-semibold text-forest">All Articles</Link>
         </div>}
         {pageLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => setMenu(false)} className="flex min-h-11 w-full items-center text-left text-sm text-forest">{item.label}</Link>)}

@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeo } from '@/lib/cms'
+import { getPageSeoAsync } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = getPageSeo('/privacy-policy')
+  const seo = await getPageSeoAsync('/privacy-policy')
   return {
     title: seo?.title || 'Privacy Policy | SmartHouseRenovate',
     description: seo?.description || 'Read how SmartHouseRenovate handles visitor information, cookies, and privacy.',
@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function PrivacyPolicyPage() {
-  const seo = getPageSeo('/privacy-policy')
+export default async function PrivacyPolicyPage() {
+  const seo = await getPageSeoAsync('/privacy-policy')
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />

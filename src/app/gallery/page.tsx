@@ -3,12 +3,12 @@ import Link from 'next/link'
 import GalleryClient from '@/components/GalleryClient'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeo, readCmsData } from '@/lib/cms'
+import { getPageSeoAsync, readCmsDataAsync } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = getPageSeo('/gallery')
+  const seo = await getPageSeoAsync('/gallery')
   return {
     title: seo?.title || 'Design & Renovation Gallery | SmartHouseRenovate',
     description:
@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function GalleryPage() {
-  const cms = readCmsData()
+export default async function GalleryPage() {
+  const cms = await readCmsDataAsync()
   const seo = cms.pages.find((p) => p.path === '/gallery')
 
   return (

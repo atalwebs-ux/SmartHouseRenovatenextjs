@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeo } from '@/lib/cms'
+import { getPageSeoAsync } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = getPageSeo('/terms')
+  const seo = await getPageSeoAsync('/terms')
   return {
     title: seo?.title || 'Terms & Conditions | SmartHouseRenovate',
     description:
@@ -18,8 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function TermsPage() {
-  const seo = getPageSeo('/terms')
+export default async function TermsPage() {
+  const seo = await getPageSeoAsync('/terms')
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
