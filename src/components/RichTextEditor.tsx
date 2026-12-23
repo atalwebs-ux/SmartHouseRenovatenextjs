@@ -15,9 +15,11 @@ import {
   Image,
   ImageCaption,
   ImageInsert,
+  ImageInsertViaUrl,
   ImageResize,
   ImageStyle,
   ImageToolbar,
+  ImageUpload,
   Italic,
   Link,
   List,
@@ -26,12 +28,36 @@ import {
   Table,
   TableToolbar,
   Underline,
+  type Editor,
+  type FileLoader,
 } from 'ckeditor5'
 import 'ckeditor5/ckeditor5.css'
 
 type Props = {
   value: string
   onChange: (html: string) => void
+}
+
+function CustomUploadAdapterPlugin(editor: Editor) {
+  const fileRepo = editor.plugins.get('FileRepository')
+  fileRepo.createUploadAdapter = (loader: FileLoader) => ({
+    upload: async () => {
+      const file = await loader.file
+      if (!file) throw new Error('No file selected')
+      const formData = new FormData()
+      formData.append('file', file)
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData,
+      })
+      const json = (await res.json()) as { ok?: boolean; url?: string; error?: string }
+      if (!res.ok || !json.ok || !json.url) {
+        throw new Error(json.error || 'Image upload failed')
+      }
+      return { default: json.url }
+    },
+    abort: () => {},
+  })
 }
 
 export default function RichTextEditor({ value, onChange }: Props) {
@@ -42,6 +68,7 @@ export default function RichTextEditor({ value, onChange }: Props) {
         data={value}
         config={{
           licenseKey: 'GPL',
+          extraPlugins: [CustomUploadAdapterPlugin],
           plugins: [
             Essentials,
             Paragraph,
@@ -63,7 +90,9 @@ export default function RichTextEditor({ value, onChange }: Props) {
             ImageResize,
             ImageStyle,
             ImageToolbar,
+            ImageUpload,
             ImageInsert,
+            ImageInsertViaUrl,
             AutoImage,
             GeneralHtmlSupport,
           ],
@@ -77,6 +106,7 @@ export default function RichTextEditor({ value, onChange }: Props) {
             'code',
             '|',
             'link',
+            'uploadImage',
             'insertImage',
             'insertTable',
             'bulletedList',
@@ -108,7 +138,13 @@ export default function RichTextEditor({ value, onChange }: Props) {
             ],
           },
           image: {
-            toolbar: ['imageTextAlternative', 'toggleImageCaption', 'imageStyle:inline', 'imageStyle:block', 'imageStyle:side'],
+            toolbar: [
+              'imageTextAlternative',
+              'toggleImageCaption',
+              'imageStyle:inline',
+              'imageStyle:block',
+              'imageStyle:side',
+            ],
           },
           table: {
             contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'],

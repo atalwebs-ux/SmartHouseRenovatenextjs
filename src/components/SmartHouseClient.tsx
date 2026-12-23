@@ -37,16 +37,38 @@ function pickByCategories(blogs: CmsBlog[], matches: string[], count: number): C
 }
 
 export default function SmartHouseClient({
-  blogs,
-  categories,
+  blogs: initialBlogs,
+  categories: initialCategories,
 }: {
   blogs: CmsBlog[]
   categories: CmsCategory[]
 }) {
+  const [blogs, setBlogs] = useState<CmsBlog[]>(initialBlogs)
+  const [categories, setCategories] = useState<CmsCategory[]>(initialCategories)
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const catTrack = useRef<HTMLDivElement>(null)
   const catPaused = useRef(false)
+
+  useEffect(() => {
+    setBlogs(initialBlogs)
+    setCategories(initialCategories)
+  }, [initialBlogs, initialCategories])
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/admin/cms', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { blogs?: CmsBlog[]; categories?: CmsCategory[] } | null) => {
+        if (!active || !d) return
+        if (Array.isArray(d.blogs) && d.blogs.length) setBlogs(d.blogs)
+        if (Array.isArray(d.categories) && d.categories.length) setCategories(d.categories)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
