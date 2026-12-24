@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import ContactForm from '@/components/ContactForm'
-import { Icon, SiteFooter, SiteHeader } from '@/components/SiteShell'
+import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
 import { getPageSeoAsync } from '@/lib/cms'
 
@@ -49,13 +49,10 @@ export default async function ContactPage() {
             <div className="space-y-6">
               <div className="border border-rule bg-[#fbfaf7] p-6 sm:p-8">
                 <p className={eyebrow}>Editorial Desk</p>
-                <h2 className="mt-2 font-display text-[24px] text-forest">Direct Email</h2>
+                <h2 className="mt-2 font-display text-[24px] text-forest">Send a Note</h2>
                 <p className="mt-2 text-sm leading-7 text-muted">
-                  For editorial questions, corrections, or partnership inquiries, reach us directly at:
+                  For editorial questions, story suggestions, or general feedback, please use the contact form alongside this section.
                 </p>
-                <a href="mailto:hello@smarthouserenovate.com" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-forest underline decoration-beige underline-offset-4 hover:decoration-forest">
-                  <Icon name="mail" size={17} /> hello@smarthouserenovate.com
-                </a>
               </div>
               <div className="border border-rule bg-[#fbfaf7] p-6 sm:p-8">
                 <p className={eyebrow}>Helpful Links</p>

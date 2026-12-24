@@ -69,7 +69,7 @@ export default async function TermsPage() {
             <div>
               <h2 className="font-display text-[24px] text-forest">5. Questions</h2>
               <p className="mt-2">
-                If you have questions about these Terms &amp; Conditions, contact us at <a href="mailto:hello@smarthouserenovate.com" className="font-semibold text-forest underline">hello@smarthouserenovate.com</a>.
+                If you have questions about these Terms &amp; Conditions, please visit our <Link href="/contact" className="font-semibold text-forest underline">Contact page</Link>.
               </p>
             </div>
           </div>

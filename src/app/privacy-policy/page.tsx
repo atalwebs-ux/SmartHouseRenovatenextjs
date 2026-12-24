@@ -68,7 +68,7 @@ export default async function PrivacyPolicyPage() {
             <div>
               <h2 className="font-display text-[24px] text-forest">5. Contact Us</h2>
               <p className="mt-2">
-                If you have questions about this Privacy Policy, please email <a href="mailto:hello@smarthouserenovate.com" className="font-semibold text-forest underline">hello@smarthouserenovate.com</a> or visit our <Link href="/contact" className="font-semibold text-forest underline">Contact page</Link>.
+                If you have questions about this Privacy Policy, please visit our <Link href="/contact" className="font-semibold text-forest underline">Contact page</Link>.
               </p>
             </div>
           </div>
