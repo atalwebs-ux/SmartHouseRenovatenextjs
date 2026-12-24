@@ -19,6 +19,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Force non-www canonical domain (301)
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.smarthouserenovate.com' }],
+        destination: 'https://smarthouserenovate.com/:path*',
+        permanent: true,
+      },
       // Legacy static blog slugs -> live database blog URLs
       { source: '/blog/backyard-nook', destination: '/blog/7-backyard-ideas', permanent: true },
       { source: '/blog/weekend-entryway', destination: '/blog/diy-wall-decor-ideas', permanent: true },

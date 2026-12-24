@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
       'Find approachable renovation advice, weekend DIY projects, and timeless interior design inspiration at SmartHouseRenovate.',
     keywords: seo?.keywords,
     robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-    alternates: seo?.canonicalUrl ? { canonical: seo.canonicalUrl } : undefined,
+    alternates: { canonical: seo?.canonicalUrl || '/' },
   }
 }
 

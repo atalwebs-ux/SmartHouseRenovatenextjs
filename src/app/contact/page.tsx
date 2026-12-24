@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
       'Get in touch with the SmartHouseRenovate editorial team for story suggestions, feedback, or general inquiries.',
     keywords: seo?.keywords,
     robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-    alternates: seo?.canonicalUrl ? { canonical: seo.canonicalUrl } : undefined,
+    alternates: { canonical: seo?.canonicalUrl || '/contact' },
   }
 }
 

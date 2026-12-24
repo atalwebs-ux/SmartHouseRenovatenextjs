@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
       seo?.description || 'Review the Terms & Conditions for using SmartHouseRenovate guides, tutorials, and editorial content.',
     keywords: seo?.keywords,
     robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-    alternates: seo?.canonicalUrl ? { canonical: seo.canonicalUrl } : undefined,
+    alternates: { canonical: seo?.canonicalUrl || '/terms' },
   }
 }
 

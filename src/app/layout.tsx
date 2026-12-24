@@ -29,6 +29,7 @@ const playfair = localFont({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://smarthouserenovate.com'),
   title: 'SmartHouseRenovate | Home Improvement, DIY & Design Ideas',
   description:
     'Find approachable renovation advice, weekend DIY projects, and timeless interior design inspiration at SmartHouseRenovate.',

@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
       'Browse home renovation, kitchen remodeling, DIY project, smart home, and interior design inspiration photos by category.',
     keywords: seo?.keywords,
     robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-    alternates: seo?.canonicalUrl ? { canonical: seo.canonicalUrl } : undefined,
+    alternates: { canonical: seo?.canonicalUrl || '/gallery' },
   }
 }
 

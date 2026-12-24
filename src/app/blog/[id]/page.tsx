@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description: article.seo?.seoDescription || article.intro,
     keywords: article.seo?.seoKeywords,
     robots: article.seo?.noIndex ? { index: false, follow: false } : undefined,
-    alternates: article.seo?.canonicalUrl ? { canonical: article.seo.canonicalUrl } : undefined,
+    alternates: { canonical: article.seo?.canonicalUrl || `/blog/${article.id}` },
     openGraph: {
       title: article.seo?.ogTitle || article.title,
       description: article.seo?.ogDescription || article.intro,

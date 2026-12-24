@@ -14,6 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return {
       title: 'All Articles | SmartHouseRenovate',
       description: 'Browse all home improvement, DIY, renovation, smart home, and interior design guides.',
+      alternates: { canonical: '/category/all' },
     }
   }
   const cat = cms.categories.find((c) => c.slug === slug)
@@ -21,6 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: cat.seoTitle || `${cat.label} | SmartHouseRenovate`,
     description: cat.seoDescription || `Browse practical ${cat.label.toLowerCase()} guides and tutorials.`,
+    alternates: { canonical: `/category/${slug}` },
   }
 }
 

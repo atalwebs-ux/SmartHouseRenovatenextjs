@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: seo?.description || 'Read how SmartHouseRenovate handles visitor information, cookies, and privacy.',
     keywords: seo?.keywords,
     robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-    alternates: seo?.canonicalUrl ? { canonical: seo.canonicalUrl } : undefined,
+    alternates: { canonical: seo?.canonicalUrl || '/privacy-policy' },
   }
 }
 

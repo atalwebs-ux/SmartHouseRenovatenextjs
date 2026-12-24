@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
       'SmartHouseRenovate is an independent, inspirational and simple home improvement platform for DIY projects, home decorating, and practical upgrades.',
     keywords: seo?.keywords,
     robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-    alternates: seo?.canonicalUrl ? { canonical: seo.canonicalUrl } : undefined,
+    alternates: { canonical: seo?.canonicalUrl || '/about' },
   }
 }
 
