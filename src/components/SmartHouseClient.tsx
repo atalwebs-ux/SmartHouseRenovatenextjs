@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { categorySlug, smartHomeArticles as fallbackSmartHome } from '@/data/articles'
+import { smartHomeArticles as fallbackSmartHome } from '@/data/articles'
 import type { CmsBlog, CmsCategory } from '@/lib/cms'
 import { Heading, Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, solid, textLink, wrap } from '@/components/styles'
@@ -29,11 +29,26 @@ function ArticleCard({ article }: { article: CmsBlog }) {
   )
 }
 
-function pickByCategories(blogs: CmsBlog[], matches: string[], count: number): CmsBlog[] {
-  const lowered = matches.map((m) => m.toLowerCase())
-  const primary = blogs.filter((b) => lowered.some((m) => b.category.toLowerCase().includes(m)))
-  const rest = blogs.filter((b) => !primary.includes(b))
-  return [...primary, ...rest].slice(0, count)
+function takeUnused(
+  pool: CmsBlog[],
+  usedIds: Set<string>,
+  count: number,
+  categoryKeywords?: string[],
+): CmsBlog[] {
+  const available = pool.filter((b) => !usedIds.has(b.id))
+  let picked: CmsBlog[] = []
+  if (categoryKeywords && categoryKeywords.length > 0) {
+    const lowered = categoryKeywords.map((k) => k.toLowerCase())
+    const matching = available.filter((b) => lowered.some((k) => b.category.toLowerCase().includes(k)))
+    const rest = available.filter((b) => !matching.includes(b))
+    picked = [...matching, ...rest].slice(0, count)
+  } else {
+    picked = available.slice(0, count)
+  }
+  for (const item of picked) {
+    usedIds.add(item.id)
+  }
+  return picked
 }
 
 export default function SmartHouseClient({
@@ -92,33 +107,36 @@ export default function SmartHouseClient({
     return () => window.cancelAnimationFrame(rafId)
   }, [])
 
-  const featuredCards = (blogs.filter((b) => b.featured).length >= 3
-    ? blogs.filter((b) => b.featured)
-    : blogs
-  ).slice(0, 3)
+  const usedIds = new Set<string>()
 
-  const latestCards = blogs.slice(0, 6)
-  const renovationCards = pickByCategories(blogs, ['renovation', 'improvement', 'remodeling'], 3)
-  const smartCardsRaw = blogs.filter((b) => b.category.toLowerCase().includes('smart'))
-  const smartCards: CmsBlog[] =
-    smartCardsRaw.length >= 4
-      ? smartCardsRaw.slice(0, 4)
-      : [...smartCardsRaw, ...fallbackSmartHome.map((s) => ({ ...s }))].slice(0, 4)
-  const diyCards = pickByCategories(blogs, ['diy', 'improvement'], 4)
-  const popularArticles = [...blogs].sort((a, b) => b.reads - a.reads).slice(0, 5)
+  const featuredPool = blogs.filter((b) => b.featured)
+  const featuredCards = takeUnused(featuredPool.length >= 3 ? featuredPool : blogs, usedIds, 3)
+  const latestCards = takeUnused(blogs, usedIds, 6)
+  const renovationCards = takeUnused(blogs, usedIds, 3, ['renovation', 'improvement', 'remodeling'])
+  const diyCards = takeUnused(blogs, usedIds, 3, ['diy', 'improvement'])
+
+  const smartPool: CmsBlog[] = [
+    ...blogs.filter((b) => b.category.toLowerCase().includes('smart')),
+    ...fallbackSmartHome.map((s) => ({ ...s })),
+  ]
+  const smartCards = takeUnused(smartPool, usedIds, 4)
+
+  const popularPool = [...blogs, ...fallbackSmartHome.map((s) => ({ ...s }))].sort((a, b) => b.reads - a.reads)
+  const popularArticles = takeUnused(popularPool, usedIds, 5)
 
   const roomGroups = [
-    { name: 'Living Room', fallbackImage: 'living' },
-    { name: 'Bedroom', fallbackImage: 'bedroom' },
-    { name: 'Kitchen', fallbackImage: 'kitchen' },
-    { name: 'Bathroom', fallbackImage: 'bathroom' },
+    { name: 'Living Room', fallbackImage: 'living', catSlug: 'home-decor' },
+    { name: 'Bedroom', fallbackImage: 'bedroom', catSlug: 'home-decor' },
+    { name: 'Kitchen', fallbackImage: 'kitchen', catSlug: 'kitchen-remodeling' },
+    { name: 'Bathroom', fallbackImage: 'bathroom', catSlug: 'home-renovation' },
   ].map((r) => {
     const matched = blogs.filter(
       (b) => b.room.toLowerCase().includes(r.name.toLowerCase()) || b.title.toLowerCase().includes(r.name.toLowerCase()),
     )
-    const links = (matched.length >= 2 ? matched : [...matched, ...blogs]).slice(0, 2)
+    const links = matched.slice(0, 2)
     return {
       name: r.name,
+      catSlug: r.catSlug,
       image: matched[0]?.image || r.fallbackImage,
       links,
     }
@@ -304,7 +322,7 @@ export default function SmartHouseClient({
               />
               <Link href="/category/diy-projects" className={textLink}>More DIY Projects <Icon name="arrow" size={18} /></Link>
             </div>
-            <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {diyCards.map((article) => (
                 <article key={article.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                   <Link href={`/blog/${article.id}`} className="flex h-full w-full flex-col text-left">
@@ -336,23 +354,18 @@ export default function SmartHouseClient({
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {roomGroups.map((room) => (
               <article key={room.name} className="flex flex-col border border-rule bg-[#fbfaf7]">
-                <Link href={`/category/${categorySlug(room.links[0]?.category || 'all')}`} className="group relative block bg-forest text-white">
+                <Link href={`/category/${room.catSlug}`} className="group relative block bg-forest text-white">
                   <Photo image={room.image} alt={room.name} className="aspect-[1.15]" />
                   <div className="flex min-h-12 items-center justify-between gap-1 bg-deep px-4">
                     <span className="font-display text-lg">{room.name}</span>
                     <Icon name="up" size={16} />
                   </div>
                 </Link>
-                <ul className="divide-y divide-rule px-4 py-1">
-                  {room.links.map((item) => (
-                    <li key={item.id}>
-                      <Link href={`/blog/${item.id}`} className="flex w-full items-center justify-between gap-2 py-3 text-left text-sm font-medium text-forest hover:underline">
-                        <span className="line-clamp-2">{item.title}</span>
-                        <Icon name="arrow" size={15} />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <div className="px-4 py-3">
+                  <Link href={`/category/${room.catSlug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-forest hover:underline">
+                    Explore {room.name} Ideas <Icon name="arrow" size={15} />
+                  </Link>
+                </div>
               </article>
             ))}
           </div>
