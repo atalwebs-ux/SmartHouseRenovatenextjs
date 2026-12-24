@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { categorySlug } from '@/data/articles'
-import { buildBlogSchemas, readCmsDataAsync } from '@/lib/cms'
+import { categorySlug, smartHomeArticles } from '@/data/articles'
+import { buildBlogSchemas, readCmsDataAsync, type CmsBlog } from '@/lib/cms'
+
+function findBlog(blogs: CmsBlog[], id: string): CmsBlog | undefined {
+  return blogs.find((b) => b.id === id) || smartHomeArticles.find((b) => b.id === id)
+}
 import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, textLink, wrap } from '@/components/styles'
 
@@ -48,7 +52,7 @@ function prepareBodyWithToc(rawHtml: string): { html: string; toc: TocItem[] } {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
   const cms = await readCmsDataAsync()
-  const article = cms.blogs.find((b) => b.id === id)
+  const article = findBlog(cms.blogs, id)
   if (!article) return { title: 'Article Not Found | SmartHouseRenovate' }
   return {
     title: article.seo?.seoTitle || `${article.title} | SmartHouseRenovate`,
@@ -67,7 +71,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function BlogDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const cms = await readCmsDataAsync()
-  const article = cms.blogs.find((b) => b.id === id)
+  const article = findBlog(cms.blogs, id)
   if (!article) notFound()
 
   const catSlug = categorySlug(article.category)
