@@ -146,7 +146,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
             )}
 
             <figure className="mt-7">
-              <Photo image={article.image} alt={article.imageAlt || article.title} eager className="aspect-[1.78] w-full border border-rule" />
+              <Photo image={article.image} alt={article.imageAlt || article.title} eager fit="natural" className="w-full border border-rule" />
               {article.imageCaption && (
                 <figcaption className="mt-2 text-xs text-muted">{article.imageCaption}</figcaption>
               )}
@@ -158,7 +158,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
             <div className="min-w-0 space-y-6">
               {preparedBodyHtml ? (
                 <div
-                  className="space-y-4 text-base leading-8 text-charcoal [&_a]:font-semibold [&_a]:text-forest [&_a]:underline [&_a]:decoration-beige [&_blockquote]:border-l-2 [&_blockquote]:border-beige [&_blockquote]:pl-4 [&_blockquote]:italic [&_figcaption]:mt-2 [&_figcaption]:text-xs [&_figcaption]:text-muted [&_figure]:my-6 [&_h2]:mt-8 [&_h2]:scroll-mt-8 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:leading-tight [&_h2]:text-forest [&_h3]:mt-6 [&_h3]:scroll-mt-8 [&_h3]:font-display [&_h3]:text-[22px] [&_h3]:text-forest [&_h4]:mt-4 [&_h4]:font-display [&_h4]:text-[19px] [&_h4]:text-forest [&_hr]:my-6 [&_hr]:border-rule [&_img]:my-4 [&_img]:h-auto [&_img]:max-w-full [&_img]:border [&_img]:border-rule [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_table]:my-6 [&_table]:w-full [&_table]:border-collapse [&_table]:border [&_table]:border-rule [&_td]:border [&_td]:border-rule [&_td]:p-3 [&_td]:text-sm [&_th]:border [&_th]:border-rule [&_th]:bg-[#eeeae0] [&_th]:p-3 [&_th]:text-left [&_th]:text-sm [&_th]:font-semibold [&_th]:text-forest [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
+                  className="space-y-4 text-base leading-8 text-charcoal [&_a]:font-semibold [&_a]:text-forest [&_a]:underline [&_a]:decoration-beige [&_blockquote]:border-l-2 [&_blockquote]:border-beige [&_blockquote]:pl-4 [&_blockquote]:italic [&_figcaption]:mt-2 [&_figcaption]:text-xs [&_figcaption]:text-muted [&_figure]:my-6 [&_h2]:mt-8 [&_h2]:scroll-mt-8 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:leading-tight [&_h2]:text-forest [&_h3]:mt-6 [&_h3]:scroll-mt-8 [&_h3]:font-display [&_h3]:text-[22px] [&_h3]:text-forest [&_h4]:mt-4 [&_h4]:font-display [&_h4]:text-[19px] [&_h4]:text-forest [&_hr]:my-6 [&_hr]:border-rule [&_img]:mx-auto [&_img]:my-4 [&_img]:block [&_img]:h-auto [&_img]:max-h-[680px] [&_img]:w-auto [&_img]:max-w-full [&_img]:border [&_img]:border-rule [&_img]:object-contain [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_table]:my-6 [&_table]:w-full [&_table]:border-collapse [&_table]:border [&_table]:border-rule [&_td]:border [&_td]:border-rule [&_td]:p-3 [&_td]:text-sm [&_th]:border [&_th]:border-rule [&_th]:bg-[#eeeae0] [&_th]:p-3 [&_th]:text-left [&_th]:text-sm [&_th]:font-semibold [&_th]:text-forest [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
                   dangerouslySetInnerHTML={{ __html: preparedBodyHtml }}
                 />
               ) : null}
@@ -303,7 +303,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ id:
               {moreStories.map((item) => (
                 <article key={item.id} className="group flex flex-col border border-rule bg-white">
                   <Link href={`/blog/${item.id}`} className="flex h-full w-full flex-col text-left">
-                    <Photo image={item.image} alt={item.title} className="aspect-[1.52] w-full" />
+                    <Photo image={item.image} alt={item.title} className="aspect-[3/2] w-full" />
                     <div className="flex grow flex-col px-5 pt-5 pb-4 sm:px-6">
                       <p className={eyebrow}>{item.category}</p>
                       <h3 className="mt-2 font-display text-[22px] leading-[1.24] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">{item.title}</h3>

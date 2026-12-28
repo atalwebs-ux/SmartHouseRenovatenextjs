@@ -76,7 +76,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
             {items.map((article) => (
               <article key={article.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                 <Link href={`/blog/${article.id}`} className="flex h-full w-full flex-col text-left">
-                  <Photo image={article.image} alt={article.title} className="aspect-[1.52] w-full" />
+                  <Photo image={article.image} alt={article.title} className="aspect-[3/2] w-full" />
                   <div className="flex grow flex-col px-5 pt-5 pb-4 sm:px-6">
                     <p className={eyebrow}>{article.category}</p>
                     <h2 className="mt-2 font-display text-[23px] leading-[1.24] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">{article.title}</h2>

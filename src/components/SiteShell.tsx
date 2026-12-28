@@ -29,7 +29,7 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">{icons[name]}</svg>
 }
 
-export function Photo({ image, className = '', eager = false, alt }: { image: string; className?: string; eager?: boolean; alt?: string }) {
+export function Photo({ image, className = '', eager = false, alt, fit = 'cover' }: { image: string; className?: string; eager?: boolean; alt?: string; fit?: 'cover' | 'natural' }) {
   const [failed, setFailed] = useState<string | null>(null)
   const src =
     image.startsWith('http') || image.startsWith('/') || image.startsWith('data:')
@@ -38,6 +38,13 @@ export function Photo({ image, className = '', eager = false, alt }: { image: st
         ? '/editorial/renovation-before-after.jpg'
         : `/editorial/${image}.webp`
   const label = alt || (image in imagery ? imagery[image as ImageKey] : 'Home renovation inspiration')
+  if (fit === 'natural') {
+    return <div className={`relative overflow-hidden bg-[#e5dfd0] ${className}`}>
+      {failed === image
+        ? <div role="img" aria-label={label} className="grid min-h-[260px] place-content-center justify-items-center gap-2 p-4 text-center text-sm text-forest"><Icon name="logo" size={33} />Image unavailable</div>
+        : <img className="mx-auto block h-auto max-h-[680px] w-full object-contain" src={src} alt={label} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} onError={() => setFailed(image)} />}
+    </div>
+  }
   return <div className={`relative overflow-hidden bg-[#e5dfd0] ${className}`}>
     {failed === image
       ? <div role="img" aria-label={label} className="absolute inset-0 grid place-content-center justify-items-center gap-2 p-4 text-center text-sm text-forest"><Icon name="logo" size={33} />Image unavailable</div>

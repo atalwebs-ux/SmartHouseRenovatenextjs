@@ -12,7 +12,7 @@ function ArticleCard({ article }: { article: CmsBlog }) {
   return (
     <article className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
       <Link href={`/blog/${article.id}`} className="flex h-full w-full flex-col text-left">
-        <Photo image={article.image} alt={article.imageAlt || article.title} className="aspect-[1.52] w-full" />
+        <Photo image={article.image} alt={article.imageAlt || article.title} className="aspect-[3/2] w-full" />
         <div className="flex grow flex-col px-5 pt-5 pb-4 sm:px-6">
           <p className={eyebrow}>{article.category}</p>
           <h3 className="mt-2 font-display text-[24px] leading-[1.24] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">
@@ -216,7 +216,7 @@ export default function SmartHouseClient({
             {featuredCards.map((item, idx) => (
               <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                 <Link href={`/blog/${item.id}`} className="flex h-full flex-col">
-                  <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[1.38] w-full" />
+                  <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[3/2] w-full" />
                   <div className="flex grow flex-col items-start p-6 sm:p-7">
                     <p className={eyebrow}>{item.category}</p>
                     <h3 id={idx === 0 ? 'featured-heading' : undefined} className="mt-2.5 font-display text-[24px] leading-[1.2] tracking-[-0.02em] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4 sm:text-[26px]">
@@ -262,7 +262,7 @@ export default function SmartHouseClient({
               {renovationCards.map((item, idx) => (
                 <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                   <Link href={`/blog/${item.id}`} className="flex h-full flex-col text-left">
-                    <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[1.45] w-full" />
+                    <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[3/2] w-full" />
                     <div className="flex grow flex-col p-6">
                       <p className={eyebrow}>{item.category} · {['Plan', 'Budget', 'Upgrade'][idx] || 'Guide'}</p>
                       <h3 id={idx === 0 ? 'renovation-heading' : undefined} className="mt-2.5 font-display text-[23px] leading-[1.22] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">
@@ -294,7 +294,7 @@ export default function SmartHouseClient({
             {smartCards.map((item) => (
               <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                 <Link href={`/blog/${item.id}`} className="flex h-full w-full flex-col text-left">
-                  <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[1.45] w-full" />
+                  <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[3/2] w-full" />
                   <div className="flex grow flex-col p-5">
                     <p className={eyebrow}>{item.category}</p>
                     <h3 className="mt-2 font-display text-[20px] leading-[1.26] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">
@@ -326,7 +326,7 @@ export default function SmartHouseClient({
               {diyCards.map((article) => (
                 <article key={article.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
                   <Link href={`/blog/${article.id}`} className="flex h-full w-full flex-col text-left">
-                    <Photo image={article.image} alt={article.imageAlt || article.title} className="aspect-[1.45] w-full" />
+                    <Photo image={article.image} alt={article.imageAlt || article.title} className="aspect-[3/2] w-full" />
                     <div className="flex grow flex-col p-5">
                       <span className={eyebrow}>{article.category}</span>
                       <h3 className="mt-2 font-display text-[21px] leading-[1.24] text-forest group-hover:underline group-hover:decoration-beige group-hover:underline-offset-4">
@@ -355,7 +355,7 @@ export default function SmartHouseClient({
             {roomGroups.map((room) => (
               <article key={room.name} className="flex flex-col border border-rule bg-[#fbfaf7]">
                 <Link href={`/category/${room.catSlug}`} className="group relative block bg-forest text-white">
-                  <Photo image={room.image} alt={room.name} className="aspect-[1.15]" />
+                  <Photo image={room.image} alt={room.name} className="aspect-[3/2] w-full" />
                   <div className="flex min-h-12 items-center justify-between gap-1 bg-deep px-4">
                     <span className="font-display text-lg">{room.name}</span>
                     <Icon name="up" size={16} />
