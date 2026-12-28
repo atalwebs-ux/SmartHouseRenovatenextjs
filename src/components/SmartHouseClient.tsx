@@ -124,6 +124,7 @@ export default function SmartHouseClient({
   const popularPool = [...blogs, ...fallbackSmartHome.map((s) => ({ ...s }))].sort((a, b) => b.reads - a.reads)
   const popularArticles = takeUnused(popularPool, usedIds, 5)
 
+  const usedRoomImages = new Set<string>()
   const roomGroups = [
     { name: 'Living Room', fallbackImage: 'living', catSlug: 'home-decor' },
     { name: 'Bedroom', fallbackImage: 'bedroom', catSlug: 'home-decor' },
@@ -133,11 +134,14 @@ export default function SmartHouseClient({
     const matched = blogs.filter(
       (b) => b.room.toLowerCase().includes(r.name.toLowerCase()) || b.title.toLowerCase().includes(r.name.toLowerCase()),
     )
+    const uniqueMatch = matched.find((b) => b.image && !usedRoomImages.has(b.image))
+    const chosenImage = uniqueMatch?.image || r.fallbackImage
+    usedRoomImages.add(chosenImage)
     const links = matched.slice(0, 2)
     return {
       name: r.name,
       catSlug: r.catSlug,
-      image: matched[0]?.image || r.fallbackImage,
+      image: chosenImage,
       links,
     }
   })

@@ -27,6 +27,43 @@ const pageSchemaOptions = ['WebSite', 'WebPage', 'ImageGallery', 'AboutPage', 'C
 type NavView = 'dashboard' | 'blogs' | 'editor' | 'categories' | 'gallery' | 'global-seo' | 'page-seo'
 type EditorMode = 'visual' | 'html' | 'sections' | 'preview'
 
+type ContentImageItem = { index: number; src: string; alt: string }
+
+function extractContentImages(html: string): ContentImageItem[] {
+  const results: ContentImageItem[] = []
+  const imgRegex = /<img\b([^>]*)>/gi
+  let match: RegExpExecArray | null
+  let idx = 0
+  while ((match = imgRegex.exec(html)) !== null) {
+    const attrs = match[1] || ''
+    const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i)
+    const altMatch = attrs.match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i)
+    const src = srcMatch ? (srcMatch[1] ?? srcMatch[2] ?? srcMatch[3] ?? '') : ''
+    const alt = altMatch ? (altMatch[1] ?? altMatch[2] ?? '') : ''
+    if (src) {
+      results.push({ index: idx, src, alt })
+    }
+    idx += 1
+  }
+  return results
+}
+
+function updateContentImageAlt(html: string, targetIndex: number, newAlt: string): string {
+  const escapedAlt = newAlt.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  let idx = 0
+  return html.replace(/<img\b([^>]*)>/gi, (full, attrs: string) => {
+    const currentIdx = idx++
+    if (currentIdx !== targetIndex) return full
+    if (/\balt\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i.test(attrs)) {
+      const updatedAttrs = attrs.replace(/\balt\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i, `alt="${escapedAlt}"`)
+      return `<img${updatedAttrs}>`
+    }
+    const trimmed = attrs.replace(/\/\s*$/, '')
+    const selfClosing = /\/\s*$/.test(attrs) ? ' /' : ''
+    return `<img${trimmed} alt="${escapedAlt}"${selfClosing}>`
+  })
+}
+
 const emptyBlog = (defaultCat: string): CmsBlog => ({
   id: '',
   title: '',
@@ -301,10 +338,11 @@ export default function AdminClient({
     await saveCms({ ...data, gallery }, 'Gallery image deleted')
   }
 
-  // Word & Heading stats for blog editor
+  // Word, Heading & Content Image stats for blog editor
   const plainText = (blogForm.bodyHtml || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
   const wordCount = plainText ? plainText.split(' ').length : 0
   const headingCount = ((blogForm.bodyHtml || '').match(/<h[2-4]\b/gi) || []).length
+  const contentImages = useMemo(() => extractContentImages(blogForm.bodyHtml || ''), [blogForm.bodyHtml])
   const customJsonValid = useMemo(() => {
     const raw = blogForm.seo?.customSchema?.trim()
     if (!raw) return true
@@ -991,7 +1029,45 @@ export default function AdminClient({
                 <div className="mt-3 flex flex-wrap gap-4 border-t border-rule pt-3 text-xs text-muted">
                   <span>Word Count: <strong className="text-forest">{wordCount}</strong></span>
                   <span>Headings Detected: <strong className="text-forest">{headingCount}</strong></span>
+                  <span>Content Images: <strong className="text-forest">{contentImages.length}</strong></span>
                 </div>
+
+                {contentImages.length > 0 && (
+                  <div className="mt-4 border border-rule bg-[#fbfaf7] p-4">
+                    <p className={eyebrow}>Content Images — Alt Tags ({contentImages.length})</p>
+                    <p className="mt-1 text-xs text-muted">
+                      Set SEO alt text for each image inserted inside your article content.
+                    </p>
+                    <div className="mt-3 space-y-3">
+                      {contentImages.map((img, i) => (
+                        <div key={`${img.index}-${img.src}`} className="flex flex-col gap-3 border border-rule bg-white p-3 sm:flex-row sm:items-center">
+                          <img
+                            src={img.src}
+                            alt={img.alt || `Content image ${i + 1}`}
+                            className="h-16 w-24 shrink-0 border border-rule bg-[#eeeae0] object-cover"
+                          />
+                          <div className="min-w-0 flex-1 space-y-1.5">
+                            <p className="truncate text-xs font-semibold text-forest">
+                              Image #{i + 1} · <span className="font-normal text-muted">{img.src}</span>
+                            </p>
+                            <input
+                              type="text"
+                              value={img.alt}
+                              onChange={(e) =>
+                                setBlogForm((prev) => ({
+                                  ...prev,
+                                  bodyHtml: updateContentImageAlt(prev.bodyHtml || '', img.index, e.target.value),
+                                }))
+                              }
+                              placeholder={`Enter alt tag for image #${i + 1} (e.g. Modern kitchen island with pendant lights)`}
+                              className="min-h-10 w-full border border-rule bg-ivory px-3 text-sm"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="mt-4">
                   <label className="mb-1 block text-xs font-semibold uppercase text-forest">Quick Step-by-Step Tips (one per line)</label>
@@ -1069,7 +1145,7 @@ export default function AdminClient({
                           type="file"
                           accept="image/*"
                           className="hidden"
-                          onChange={(e) => handleImageFileUpload(e.target.files?.[0], (url) => setBlogForm({ ...blogForm, image: url }))}
+                          onChange={(e) => handleImageFileUpload(e.target.files?.[0], (url) => setBlogForm((prev) => ({ ...prev, image: url })))}
                         />
                       </label>
                     </div>
@@ -1360,7 +1436,7 @@ export default function AdminClient({
                     <input required value={galForm.src} onChange={(e) => setGalForm({ ...galForm, src: e.target.value })} placeholder="https://... or /editorial/kitchen.webp" className="min-h-11 flex-1 border border-rule bg-ivory px-3 text-sm" />
                     <label className="inline-flex cursor-pointer items-center border border-forest bg-forest px-3 text-xs font-semibold text-white">
                       Upload
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageFileUpload(e.target.files?.[0], (url) => setGalForm({ ...galForm, src: url }))} />
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageFileUpload(e.target.files?.[0], (url) => setGalForm((prev) => ({ ...prev, src: url })))} />
                     </label>
                   </div>
                 </div>
