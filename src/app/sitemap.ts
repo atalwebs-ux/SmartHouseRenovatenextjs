@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { smartHomeArticles } from '@/data/articles'
+import { categorySlug, smartHomeArticles } from '@/data/articles'
 import { readCmsDataAsync } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
@@ -61,7 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!blog.id || blog.seo?.noIndex) continue
     blogIds.add(blog.id)
     blogEntries.push({
-      url: `${baseUrl}/blog/${blog.id}`,
+      url: `${baseUrl}/blog/${categorySlug(blog.category)}/${blog.id}`,
       lastModified: parseDate(blog.updatedDate || blog.date),
       changeFrequency: 'weekly',
       priority: 0.8,
@@ -71,7 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const fallback of smartHomeArticles) {
     if (blogIds.has(fallback.id)) continue
     blogEntries.push({
-      url: `${baseUrl}/blog/${fallback.id}`,
+      url: `${baseUrl}/blog/${categorySlug(fallback.category)}/${fallback.id}`,
       lastModified: parseDate(fallback.date),
       changeFrequency: 'monthly',
       priority: 0.7,

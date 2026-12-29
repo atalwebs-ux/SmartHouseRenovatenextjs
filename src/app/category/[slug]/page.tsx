@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { categorySlug } from '@/data/articles'
 import { readCmsDataAsync } from '@/lib/cms'
 import { buildCategoryMetadata } from '@/lib/seo'
 import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
@@ -63,7 +64,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((article) => (
               <article key={article.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
-                <Link href={`/blog/${article.id}`} className="flex h-full w-full flex-col text-left">
+                <Link href={`/blog/${categorySlug(article.category)}/${article.id}`} className="flex h-full w-full flex-col text-left">
                   <Photo image={article.image} alt={article.title} className="aspect-[3/2] w-full" />
                   <div className="flex grow flex-col px-5 pt-5 pb-4 sm:px-6">
                     <p className={eyebrow}>{article.category}</p>

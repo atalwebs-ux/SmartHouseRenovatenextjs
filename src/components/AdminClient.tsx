@@ -612,7 +612,7 @@ export default function AdminClient({
                               <button type="button" onClick={() => startEditArticle(b)} className="border border-rule px-3 py-1 text-xs font-semibold text-forest hover:bg-ivory">
                                 Edit Content &amp; SEO
                               </button>
-                              <Link href={`/blog/${b.id}`} className="border border-rule px-3 py-1 text-xs font-semibold text-muted hover:text-forest">
+                              <Link href={`/blog/${categorySlug(b.category)}/${b.id}`} className="border border-rule px-3 py-1 text-xs font-semibold text-muted hover:text-forest">
                                 View
                               </Link>
                             </div>
@@ -676,7 +676,7 @@ export default function AdminClient({
                         <tr key={b.id} className="hover:bg-ivory/60">
                           <td className="px-5 py-3.5">
                             <p className="font-semibold text-forest">{b.title}</p>
-                            <p className="text-xs text-muted">/blog/{b.id}</p>
+                            <p className="text-xs text-muted">/blog/{categorySlug(b.category)}/{b.id}</p>
                           </td>
                           <td className="px-5 py-3.5 text-muted">{b.category}</td>
                           <td className="px-5 py-3.5 text-muted">{b.author}</td>
@@ -690,7 +690,7 @@ export default function AdminClient({
                               <button type="button" onClick={() => startEditArticle(b)} className="border border-rule px-3 py-1 text-xs font-semibold text-forest hover:bg-ivory">
                                 Edit Content &amp; SEO
                               </button>
-                              <Link href={`/blog/${b.id}`} className="border border-rule px-3 py-1 text-xs font-semibold text-muted hover:text-forest">
+                              <Link href={`/blog/${categorySlug(b.category)}/${b.id}`} className="border border-rule px-3 py-1 text-xs font-semibold text-muted hover:text-forest">
                                 View Live
                               </Link>
                               <button type="button" onClick={() => handleDeleteBlog(b.id)} className="border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50">
@@ -751,7 +751,7 @@ export default function AdminClient({
                       placeholder="auto-generated-from-title"
                       className="min-h-11 w-full border border-rule bg-ivory px-3 text-sm"
                     />
-                    <p className="mt-1 text-xs text-muted">Live URL: <code>/blog/{previewSlug}</code> (Category: <code>/{previewCatSlug}</code>)</p>
+                    <p className="mt-1 text-xs text-muted">Live URL: <code>/blog/{previewCatSlug}/{previewSlug}</code> (Category: <code>/category/{previewCatSlug}</code>)</p>
                   </div>
                   <div className="sm:col-span-2">
                     <label className="mb-1 block text-xs font-semibold uppercase text-forest">Subtitle / Excerpt *</label>

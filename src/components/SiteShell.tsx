@@ -171,7 +171,7 @@ export function SiteHeader({
         <label htmlFor="site-search" className="mt-5 block text-sm font-semibold text-forest">Search articles and guides</label>
         <input id="site-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Try kitchen, smart home, or weekend DIY" className="mt-2 min-h-12 w-full border border-rule bg-white px-4 text-sm text-charcoal" />
         <p role="status" className="mt-5 text-sm text-muted">{terms.length ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : 'Suggested stories'}</p>
-        {results.length ? <ul className="mt-2">{results.map((article) => <li key={article.id} className="border-t border-rule"><Link href={`/blog/${article.id}`} onClick={() => setSearchOpen(false)} className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-sm font-semibold text-forest hover:underline">{article.title}<Icon name="arrow" size={17} /></Link></li>)}</ul> : <p className="mt-3 text-sm text-forest">No matching stories. Try a room or a broader keyword.</p>}
+        {results.length ? <ul className="mt-2">{results.map((article) => <li key={article.id} className="border-t border-rule"><Link href={`/blog/${categorySlug(article.category)}/${article.id}`} onClick={() => setSearchOpen(false)} className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-sm font-semibold text-forest hover:underline">{article.title}<Icon name="arrow" size={17} /></Link></li>)}</ul> : <p className="mt-3 text-sm text-forest">No matching stories. Try a room or a broader keyword.</p>}
       </div>
     </dialog>
   </>

@@ -259,7 +259,7 @@ function buildDefaultData(): CmsData {
         seoTitle: `${a.title} | SmartHouseRenovate`,
         seoDescription: a.intro,
         seoKeywords: `${a.category.toLowerCase()}, ${a.room.toLowerCase()}, home improvement`,
-        canonicalUrl: `https://smarthouserenovate.com/blog/${a.id}`,
+        canonicalUrl: `https://smarthouserenovate.com/blog/${a.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}/${a.id}`,
         ogTitle: a.title,
         ogDescription: a.intro,
         robots: 'index, follow',
@@ -452,7 +452,7 @@ async function importFromWordPressTables(): Promise<CmsData | null> {
         seoTitle: decodeHtmlEntities(meta.rank_math_title || `${title} | SmartHouseRenovate`),
         seoDescription: decodeHtmlEntities(meta.rank_math_description || excerpt),
         seoKeywords: meta.rank_math_focus_keyword || `${category.toLowerCase()}, ${room.toLowerCase()}`,
-        canonicalUrl: `https://smarthouserenovate.com/blog/${slug}`,
+        canonicalUrl: `https://smarthouserenovate.com/blog/${category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}/${slug}`,
         ogTitle: decodeHtmlEntities(meta.rank_math_title || title),
         ogDescription: decodeHtmlEntities(meta.rank_math_description || excerpt),
         ogImage: image.startsWith('http') ? image : undefined,
@@ -614,7 +614,9 @@ export function buildBlogSchemas(blog: CmsBlog): Record<string, unknown>[] {
       articleSection: blog.category,
       mainEntityOfPage: {
         '@type': 'WebPage',
-        '@id': blog.seo?.canonicalUrl || `https://smarthouserenovate.com/blog/${blog.id}`,
+        '@id': blog.seo?.canonicalUrl && blog.seo.canonicalUrl !== `https://smarthouserenovate.com/blog/${blog.id}`
+          ? blog.seo.canonicalUrl
+          : `https://smarthouserenovate.com/blog/${blog.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}/${blog.id}`,
       },
     }
   })

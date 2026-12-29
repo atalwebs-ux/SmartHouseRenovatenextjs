@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { smartHomeArticles as fallbackSmartHome } from '@/data/articles'
+import { categorySlug, smartHomeArticles as fallbackSmartHome } from '@/data/articles'
 import type { CmsBlog, CmsCategory } from '@/lib/cms'
 import { Heading, Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, solid, textLink, wrap } from '@/components/styles'
@@ -11,7 +11,7 @@ import { eyebrow, solid, textLink, wrap } from '@/components/styles'
 function ArticleCard({ article }: { article: CmsBlog }) {
   return (
     <article className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
-      <Link href={`/blog/${article.id}`} className="flex h-full w-full flex-col text-left">
+                  <Link href={`/blog/${categorySlug(article.category)}/${article.id}`} className="flex h-full w-full flex-col text-left">
         <Photo image={article.image} alt={article.imageAlt || article.title} className="aspect-[3/2] w-full" />
         <div className="flex grow flex-col px-5 pt-5 pb-4 sm:px-6">
           <p className={eyebrow}>{article.category}</p>
@@ -219,7 +219,7 @@ export default function SmartHouseClient({
           <div className="grid gap-6 md:grid-cols-3">
             {featuredCards.map((item, idx) => (
               <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
-                <Link href={`/blog/${item.id}`} className="flex h-full flex-col">
+                <Link href={`/blog/${categorySlug(item.category)}/${item.id}`} className="flex h-full flex-col">
                   <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[3/2] w-full" />
                   <div className="flex grow flex-col items-start p-6 sm:p-7">
                     <p className={eyebrow}>{item.category}</p>
@@ -265,7 +265,7 @@ export default function SmartHouseClient({
             <div className="mt-7 grid gap-6 md:grid-cols-3">
               {renovationCards.map((item, idx) => (
                 <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
-                  <Link href={`/blog/${item.id}`} className="flex h-full flex-col text-left">
+                  <Link href={`/blog/${categorySlug(item.category)}/${item.id}`} className="flex h-full flex-col text-left">
                     <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[3/2] w-full" />
                     <div className="flex grow flex-col p-6">
                       <p className={eyebrow}>{item.category} · {['Plan', 'Budget', 'Upgrade'][idx] || 'Guide'}</p>
@@ -297,7 +297,7 @@ export default function SmartHouseClient({
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {smartCards.map((item) => (
               <article key={item.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
-                <Link href={`/blog/${item.id}`} className="flex h-full w-full flex-col text-left">
+                <Link href={`/blog/${categorySlug(item.category)}/${item.id}`} className="flex h-full w-full flex-col text-left">
                   <Photo image={item.image} alt={item.imageAlt || item.title} className="aspect-[3/2] w-full" />
                   <div className="flex grow flex-col p-5">
                     <p className={eyebrow}>{item.category}</p>
@@ -329,7 +329,7 @@ export default function SmartHouseClient({
             <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {diyCards.map((article) => (
                 <article key={article.id} className="group flex flex-col border border-rule bg-white transition-colors hover:border-beige">
-                  <Link href={`/blog/${article.id}`} className="flex h-full w-full flex-col text-left">
+                              <Link href={`/blog/${categorySlug(article.category)}/${article.id}`} className="flex h-full w-full flex-col text-left">
                     <Photo image={article.image} alt={article.imageAlt || article.title} className="aspect-[3/2] w-full" />
                     <div className="flex grow flex-col p-5">
                       <span className={eyebrow}>{article.category}</span>
@@ -399,7 +399,7 @@ export default function SmartHouseClient({
             <Heading tag="Popular Articles" title="Most Popular Home Guides" />
             <div className="mt-4">
               {popularArticles.map((item, index) => (
-                <Link key={item.id} href={`/blog/${item.id}`} className="group flex min-h-14 w-full items-center gap-3 border-b border-rule py-3 text-left hover:border-beige">
+                <Link key={item.id} href={`/blog/${categorySlug(item.category)}/${item.id}`} className="group flex min-h-14 w-full items-center gap-3 border-b border-rule py-3 text-left hover:border-beige">
                   <span className={eyebrow}>0{index + 1}</span>
                   <span className="grow">
                     <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">

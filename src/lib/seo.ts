@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { categorySlug } from '@/data/articles'
 import type { CmsBlog, CmsData, PageSeoConfig } from '@/lib/cms'
 
 export function resolveBaseUrl(cms?: CmsData): string {
@@ -106,7 +107,13 @@ export function buildBlogMetadata(opts: { cms: CmsData; article: CmsBlog }): Met
   const title = article.seo?.seoTitle?.trim() || `${article.title} | ${siteName}`
   const description = article.seo?.seoDescription?.trim() || article.intro
   const keywords = article.seo?.seoKeywords?.trim() || article.tags?.join(', ') || undefined
-  const canonical = resolveAbsoluteUrl(article.seo?.canonicalUrl, baseUrl, `/blog/${article.id}`)
+  const newPath = `/blog/${categorySlug(article.category)}/${article.id}`
+  const customCanonical = article.seo?.canonicalUrl?.trim()
+  const isLegacyFlatCanonical =
+    customCanonical === `/blog/${article.id}` ||
+    customCanonical === `https://smarthouserenovate.com/blog/${article.id}` ||
+    customCanonical === `${baseUrl}/blog/${article.id}`
+  const canonical = resolveAbsoluteUrl(isLegacyFlatCanonical ? undefined : customCanonical, baseUrl, newPath)
   const ogTitle = article.seo?.ogTitle?.trim() || title
   const ogDescription = article.seo?.ogDescription?.trim() || description
   const ogImage = article.seo?.ogImage?.trim()
