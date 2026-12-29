@@ -435,7 +435,7 @@ export default function SmartHouseClient({
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder="Enter your email address"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setSubmitted(false) }}
                   className="min-h-12 min-w-0 flex-1 bg-ivory px-4 text-sm text-charcoal outline-offset-2 placeholder:text-muted focus-visible:outline-white"

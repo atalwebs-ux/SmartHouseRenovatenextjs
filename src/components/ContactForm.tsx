@@ -29,7 +29,7 @@ export default function ContactForm() {
       </div>
       <div>
         <label htmlFor="contact-email" className="mb-1.5 block text-sm font-semibold text-forest">Email Address</label>
-        <input id="contact-email" type="email" required value={email} onChange={(e) => { setEmail(e.target.value); setSent(false) }} placeholder="you@example.com" className="min-h-12 w-full border border-rule bg-ivory px-4 text-sm text-charcoal" />
+        <input id="contact-email" type="email" required value={email} onChange={(e) => { setEmail(e.target.value); setSent(false) }} placeholder="Enter your email address" className="min-h-12 w-full border border-rule bg-ivory px-4 text-sm text-charcoal" />
       </div>
       <div>
         <label htmlFor="contact-subject" className="mb-1.5 block text-sm font-semibold text-forest">Topic</label>
