@@ -50,8 +50,15 @@ function prepareBodyWithToc(rawHtml: string): { html: string; toc: TocItem[] } {
   return { html, toc }
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ category: string; id: string }> }): Promise<Metadata> {
-  const { id } = await params
+export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
+  const { slug } = await params
+  if (slug.length > 2) {
+    return {
+      title: 'Article Not Found | SmartHouseRenovate',
+      robots: { index: false, follow: false },
+    }
+  }
+  const id = slug.length === 1 ? slug[0] : slug[1]
   const cms = await readCmsDataAsync()
   const article = findBlog(cms.blogs, id)
   if (!article) {
@@ -63,14 +70,19 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   return buildBlogMetadata({ cms, article })
 }
 
-export default async function BlogDetailPage({ params }: { params: Promise<{ category: string; id: string }> }) {
-  const { category, id } = await params
+export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string[] }> }) {
+  const { slug } = await params
+  if (slug.length > 2) notFound()
+  const isLegacyFlat = slug.length === 1
+  const category = isLegacyFlat ? '' : slug[0]
+  const id = isLegacyFlat ? slug[0] : slug[1]
+
   const cms = await readCmsDataAsync()
   const article = findBlog(cms.blogs, id)
   if (!article) notFound()
 
   const catSlug = categorySlug(article.category)
-  if (category !== catSlug) {
+  if (isLegacyFlat || category !== catSlug) {
     permanentRedirect(`/blog/${catSlug}/${article.id}`)
   }
 
