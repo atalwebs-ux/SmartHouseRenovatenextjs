@@ -1,31 +1,30 @@
 import type { Metadata } from 'next'
 import SmartHouseClient from '@/components/SmartHouseClient'
-import { parseRobotsMeta, readCmsDataAsync } from '@/lib/cms'
+import { readCmsDataAsync } from '@/lib/cms'
+import { buildPageMetadata, buildPageSchemas, resolveBaseUrl } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   const cms = await readCmsDataAsync()
-  const seo = cms.pages.find((p) => p.path === '/')
-  return {
-    title: seo?.title || 'SmartHouseRenovate | Home Improvement, DIY & Design Ideas',
-    description:
-      seo?.description ||
+  return buildPageMetadata({
+    cms,
+    pagePath: '/',
+    fallbackTitle: 'SmartHouseRenovate | Home Improvement, DIY & Design Ideas',
+    fallbackDescription:
       'Find approachable renovation advice, weekend DIY projects, and timeless interior design inspiration at SmartHouseRenovate.',
-    keywords: seo?.keywords,
-    robots: parseRobotsMeta(cms.globalSeo?.robotsDirective, seo?.noIndex),
-    alternates: { canonical: seo?.canonicalUrl || '/' },
-  }
+  })
 }
 
 export default async function HomePage() {
   const cms = await readCmsDataAsync()
   const seo = cms.pages.find((p) => p.path === '/')
+  const schemas = buildPageSchemas(seo, resolveBaseUrl(cms))
   return (
     <>
-      {seo?.customSchema && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: seo.customSchema }} />
-      )}
+      {schemas.map((s, idx) => (
+        <script key={idx} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />
+      ))}
       <SmartHouseClient blogs={cms.blogs} categories={cms.categories} />
     </>
   )

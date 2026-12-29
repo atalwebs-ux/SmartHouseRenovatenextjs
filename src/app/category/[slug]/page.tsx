@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { parseRobotsMeta, readCmsDataAsync } from '@/lib/cms'
+import { readCmsDataAsync } from '@/lib/cms'
+import { buildCategoryMetadata } from '@/lib/seo'
 import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
 
@@ -10,22 +11,7 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const cms = await readCmsDataAsync()
-  if (slug === 'all') {
-    return {
-      title: 'All Articles | SmartHouseRenovate',
-      description: 'Browse all home improvement, DIY, renovation, smart home, and interior design guides.',
-      robots: parseRobotsMeta(cms.globalSeo?.robotsDirective, false),
-      alternates: { canonical: '/category/all' },
-    }
-  }
-  const cat = cms.categories.find((c) => c.slug === slug)
-  if (!cat) return { title: 'Category Not Found | SmartHouseRenovate' }
-  return {
-    title: cat.seoTitle || `${cat.label} | SmartHouseRenovate`,
-    description: cat.seoDescription || `Browse practical ${cat.label.toLowerCase()} guides and tutorials.`,
-    robots: parseRobotsMeta(cms.globalSeo?.robotsDirective, false),
-    alternates: { canonical: `/category/${slug}` },
-  }
+  return buildCategoryMetadata({ cms, slug })
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {

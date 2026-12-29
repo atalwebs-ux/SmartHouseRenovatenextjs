@@ -2,30 +2,32 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeoAsync, parseRobotsMeta } from '@/lib/cms'
+import { readCmsDataAsync } from '@/lib/cms'
+import { buildPageMetadata, buildPageSchemas, resolveBaseUrl } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeoAsync('/privacy-policy')
-  return {
-    title: seo?.title || 'Privacy Policy | SmartHouseRenovate',
-    description: seo?.description || 'Read how SmartHouseRenovate handles visitor information, cookies, and privacy.',
-    keywords: seo?.keywords,
-    robots: parseRobotsMeta(undefined, seo?.noIndex),
-    alternates: { canonical: seo?.canonicalUrl || '/privacy-policy' },
-  }
+  const cms = await readCmsDataAsync()
+  return buildPageMetadata({
+    cms,
+    pagePath: '/privacy-policy',
+    fallbackTitle: 'Privacy Policy | SmartHouseRenovate',
+    fallbackDescription: 'Read how SmartHouseRenovate handles visitor information, cookies, and privacy.',
+  })
 }
 
 export default async function PrivacyPolicyPage() {
-  const seo = await getPageSeoAsync('/privacy-policy')
+  const cms = await readCmsDataAsync()
+  const seo = cms.pages.find((p) => p.path === '/privacy-policy')
+  const schemas = buildPageSchemas(seo, resolveBaseUrl(cms))
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
-        {seo?.customSchema && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: seo.customSchema }} />
-        )}
+        {schemas.map((s, idx) => (
+          <script key={idx} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />
+        ))}
         <section className="border-b border-rule bg-[#eeeae0] py-10 sm:py-14">
           <div className={wrap}>
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">

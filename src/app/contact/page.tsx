@@ -3,32 +3,33 @@ import Link from 'next/link'
 import ContactForm from '@/components/ContactForm'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeoAsync, parseRobotsMeta } from '@/lib/cms'
+import { readCmsDataAsync } from '@/lib/cms'
+import { buildPageMetadata, buildPageSchemas, resolveBaseUrl } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeoAsync('/contact')
-  return {
-    title: seo?.title || 'Contact Us | SmartHouseRenovate',
-    description:
-      seo?.description ||
+  const cms = await readCmsDataAsync()
+  return buildPageMetadata({
+    cms,
+    pagePath: '/contact',
+    fallbackTitle: 'Contact Us | SmartHouseRenovate',
+    fallbackDescription:
       'Get in touch with the SmartHouseRenovate editorial team for story suggestions, feedback, or general inquiries.',
-    keywords: seo?.keywords,
-    robots: parseRobotsMeta(undefined, seo?.noIndex),
-    alternates: { canonical: seo?.canonicalUrl || '/contact' },
-  }
+  })
 }
 
 export default async function ContactPage() {
-  const seo = await getPageSeoAsync('/contact')
+  const cms = await readCmsDataAsync()
+  const seo = cms.pages.find((p) => p.path === '/contact')
+  const schemas = buildPageSchemas(seo, resolveBaseUrl(cms))
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
-        {seo?.customSchema && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: seo.customSchema }} />
-        )}
+        {schemas.map((s, idx) => (
+          <script key={idx} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />
+        ))}
         <section className="border-b border-rule bg-[#eeeae0] py-10 sm:py-14">
           <div className={wrap}>
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">

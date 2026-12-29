@@ -3,34 +3,34 @@ import Link from 'next/link'
 import GalleryClient from '@/components/GalleryClient'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeoAsync, parseRobotsMeta, readCmsDataAsync } from '@/lib/cms'
+import { readCmsDataAsync } from '@/lib/cms'
+import { buildPageMetadata, buildPageSchemas, resolveBaseUrl } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeoAsync('/gallery')
-  return {
-    title: seo?.title || 'Design & Renovation Gallery | SmartHouseRenovate',
-    description:
-      seo?.description ||
+  const cms = await readCmsDataAsync()
+  return buildPageMetadata({
+    cms,
+    pagePath: '/gallery',
+    fallbackTitle: 'Design & Renovation Gallery | SmartHouseRenovate',
+    fallbackDescription:
       'Browse home renovation, kitchen remodeling, DIY project, smart home, and interior design inspiration photos by category.',
-    keywords: seo?.keywords,
-    robots: parseRobotsMeta(undefined, seo?.noIndex),
-    alternates: { canonical: seo?.canonicalUrl || '/gallery' },
-  }
+  })
 }
 
 export default async function GalleryPage() {
   const cms = await readCmsDataAsync()
   const seo = cms.pages.find((p) => p.path === '/gallery')
+  const schemas = buildPageSchemas(seo, resolveBaseUrl(cms))
 
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
-        {seo?.customSchema && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: seo.customSchema }} />
-        )}
+        {schemas.map((s, idx) => (
+          <script key={idx} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />
+        ))}
         <section className="border-b border-rule bg-[#eeeae0] py-10 sm:py-14">
           <div className={wrap}>
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">

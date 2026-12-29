@@ -1,8 +1,12 @@
 import type { MetadataRoute } from 'next'
+import { readCmsDataAsync } from '@/lib/cms'
+import { resolveBaseUrl } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const cms = await readCmsDataAsync()
+  const baseUrl = resolveBaseUrl(cms)
   return {
     rules: [
       {
@@ -11,6 +15,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/admin', '/admin/', '/api/'],
       },
     ],
-    sitemap: 'https://smarthouserenovate.com/sitemap.xml',
+    sitemap: `${baseUrl}/sitemap.xml`,
   }
 }

@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { categorySlug, smartHomeArticles } from '@/data/articles'
-import { buildBlogSchemas, parseRobotsMeta, readCmsDataAsync, type CmsBlog } from '@/lib/cms'
+import { buildBlogSchemas, readCmsDataAsync, type CmsBlog } from '@/lib/cms'
+import { buildBlogMetadata } from '@/lib/seo'
 
 function findBlog(blogs: CmsBlog[], id: string): CmsBlog | undefined {
   return blogs.find((b) => b.id === id) || smartHomeArticles.find((b) => b.id === id)
@@ -53,21 +54,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params
   const cms = await readCmsDataAsync()
   const article = findBlog(cms.blogs, id)
-  if (!article) return { title: 'Article Not Found | SmartHouseRenovate' }
-  return {
-    title: article.seo?.seoTitle || `${article.title} | SmartHouseRenovate`,
-    description: article.seo?.seoDescription || article.intro,
-    keywords: article.seo?.seoKeywords,
-    authors: [{ name: article.author || 'SmartHouseRenovate Editorial Team' }],
-    publisher: 'SmartHouseRenovate',
-    robots: parseRobotsMeta(article.seo?.robots || cms.globalSeo?.robotsDirective, article.seo?.noIndex),
-    alternates: { canonical: article.seo?.canonicalUrl || `/blog/${article.id}` },
-    openGraph: {
-      title: article.seo?.ogTitle || article.title,
-      description: article.seo?.ogDescription || article.intro,
-      type: 'article',
-    },
+  if (!article) {
+    return {
+      title: 'Article Not Found | SmartHouseRenovate',
+      robots: { index: false, follow: false },
+    }
   }
+  return buildBlogMetadata({ cms, article })
 }
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ id: string }> }) {

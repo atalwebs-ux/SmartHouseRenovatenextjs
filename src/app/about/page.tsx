@@ -2,32 +2,33 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, solid, textLink, wrap } from '@/components/styles'
-import { getPageSeoAsync, parseRobotsMeta } from '@/lib/cms'
+import { readCmsDataAsync } from '@/lib/cms'
+import { buildPageMetadata, buildPageSchemas, resolveBaseUrl } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeoAsync('/about')
-  return {
-    title: seo?.title || 'About Us | SmartHouseRenovate',
-    description:
-      seo?.description ||
+  const cms = await readCmsDataAsync()
+  return buildPageMetadata({
+    cms,
+    pagePath: '/about',
+    fallbackTitle: 'About Us | SmartHouseRenovate',
+    fallbackDescription:
       'SmartHouseRenovate is an independent, inspirational and simple home improvement platform for DIY projects, home decorating, and practical upgrades.',
-    keywords: seo?.keywords,
-    robots: parseRobotsMeta(undefined, seo?.noIndex),
-    alternates: { canonical: seo?.canonicalUrl || '/about' },
-  }
+  })
 }
 
 export default async function AboutPage() {
-  const seo = await getPageSeoAsync('/about')
+  const cms = await readCmsDataAsync()
+  const seo = cms.pages.find((p) => p.path === '/about')
+  const schemas = buildPageSchemas(seo, resolveBaseUrl(cms))
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="grow">
-        {seo?.customSchema && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: seo.customSchema }} />
-        )}
+        {schemas.map((s, idx) => (
+          <script key={idx} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />
+        ))}
         <section className="border-b border-rule bg-[#eeeae0] py-10 sm:py-14">
           <div className={wrap}>
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
