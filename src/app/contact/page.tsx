@@ -3,7 +3,7 @@ import Link from 'next/link'
 import ContactForm from '@/components/ContactForm'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeoAsync } from '@/lib/cms'
+import { getPageSeoAsync, parseRobotsMeta } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
       seo?.description ||
       'Get in touch with the SmartHouseRenovate editorial team for story suggestions, feedback, or general inquiries.',
     keywords: seo?.keywords,
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    robots: parseRobotsMeta(undefined, seo?.noIndex),
     alternates: { canonical: seo?.canonicalUrl || '/contact' },
   }
 }

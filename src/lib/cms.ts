@@ -636,3 +636,11 @@ export function buildBlogSchemas(blog: CmsBlog): Record<string, unknown>[] {
   }
   return list
 }
+
+export function parseRobotsMeta(robots?: string, noIndex?: boolean): { index: boolean; follow: boolean } {
+  const raw = (robots || '').toLowerCase()
+  return {
+    index: !noIndex && !raw.includes('noindex'),
+    follow: !raw.includes('nofollow'),
+  }
+}

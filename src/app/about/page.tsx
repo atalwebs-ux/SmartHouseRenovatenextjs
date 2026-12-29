@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, solid, textLink, wrap } from '@/components/styles'
-import { getPageSeoAsync } from '@/lib/cms'
+import { getPageSeoAsync, parseRobotsMeta } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
       seo?.description ||
       'SmartHouseRenovate is an independent, inspirational and simple home improvement platform for DIY projects, home decorating, and practical upgrades.',
     keywords: seo?.keywords,
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    robots: parseRobotsMeta(undefined, seo?.noIndex),
     alternates: { canonical: seo?.canonicalUrl || '/about' },
   }
 }

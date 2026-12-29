@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { categorySlug, smartHomeArticles } from '@/data/articles'
-import { buildBlogSchemas, readCmsDataAsync, type CmsBlog } from '@/lib/cms'
+import { buildBlogSchemas, parseRobotsMeta, readCmsDataAsync, type CmsBlog } from '@/lib/cms'
 
 function findBlog(blogs: CmsBlog[], id: string): CmsBlog | undefined {
   return blogs.find((b) => b.id === id) || smartHomeArticles.find((b) => b.id === id)
@@ -58,7 +58,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: article.seo?.seoTitle || `${article.title} | SmartHouseRenovate`,
     description: article.seo?.seoDescription || article.intro,
     keywords: article.seo?.seoKeywords,
-    robots: article.seo?.noIndex ? { index: false, follow: false } : undefined,
+    authors: [{ name: article.author || 'SmartHouseRenovate Editorial Team' }],
+    publisher: 'SmartHouseRenovate',
+    robots: parseRobotsMeta(article.seo?.robots || cms.globalSeo?.robotsDirective, article.seo?.noIndex),
     alternates: { canonical: article.seo?.canonicalUrl || `/blog/${article.id}` },
     openGraph: {
       title: article.seo?.ogTitle || article.title,

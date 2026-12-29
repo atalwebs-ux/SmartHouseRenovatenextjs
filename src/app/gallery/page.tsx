@@ -3,7 +3,7 @@ import Link from 'next/link'
 import GalleryClient from '@/components/GalleryClient'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeoAsync, readCmsDataAsync } from '@/lib/cms'
+import { getPageSeoAsync, parseRobotsMeta, readCmsDataAsync } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
       seo?.description ||
       'Browse home renovation, kitchen remodeling, DIY project, smart home, and interior design inspiration photos by category.',
     keywords: seo?.keywords,
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    robots: parseRobotsMeta(undefined, seo?.noIndex),
     alternates: { canonical: seo?.canonicalUrl || '/gallery' },
   }
 }

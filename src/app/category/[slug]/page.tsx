@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { readCmsDataAsync } from '@/lib/cms'
+import { parseRobotsMeta, readCmsDataAsync } from '@/lib/cms'
 import { Icon, Photo, SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
 
@@ -14,6 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return {
       title: 'All Articles | SmartHouseRenovate',
       description: 'Browse all home improvement, DIY, renovation, smart home, and interior design guides.',
+      robots: parseRobotsMeta(cms.globalSeo?.robotsDirective, false),
       alternates: { canonical: '/category/all' },
     }
   }
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: cat.seoTitle || `${cat.label} | SmartHouseRenovate`,
     description: cat.seoDescription || `Browse practical ${cat.label.toLowerCase()} guides and tutorials.`,
+    robots: parseRobotsMeta(cms.globalSeo?.robotsDirective, false),
     alternates: { canonical: `/category/${slug}` },
   }
 }

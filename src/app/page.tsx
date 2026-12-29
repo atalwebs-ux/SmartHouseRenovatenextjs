@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import SmartHouseClient from '@/components/SmartHouseClient'
-import { readCmsDataAsync } from '@/lib/cms'
+import { parseRobotsMeta, readCmsDataAsync } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
       seo?.description ||
       'Find approachable renovation advice, weekend DIY projects, and timeless interior design inspiration at SmartHouseRenovate.',
     keywords: seo?.keywords,
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    robots: parseRobotsMeta(cms.globalSeo?.robotsDirective, seo?.noIndex),
     alternates: { canonical: seo?.canonicalUrl || '/' },
   }
 }

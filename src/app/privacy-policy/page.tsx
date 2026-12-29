@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeoAsync } from '@/lib/cms'
+import { getPageSeoAsync, parseRobotsMeta } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: seo?.title || 'Privacy Policy | SmartHouseRenovate',
     description: seo?.description || 'Read how SmartHouseRenovate handles visitor information, cookies, and privacy.',
     keywords: seo?.keywords,
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    robots: parseRobotsMeta(undefined, seo?.noIndex),
     alternates: { canonical: seo?.canonicalUrl || '/privacy-policy' },
   }
 }

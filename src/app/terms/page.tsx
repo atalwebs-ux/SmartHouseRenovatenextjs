@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteFooter, SiteHeader } from '@/components/SiteShell'
 import { eyebrow, sectionTitle, wrap } from '@/components/styles'
-import { getPageSeoAsync } from '@/lib/cms'
+import { getPageSeoAsync, parseRobotsMeta } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       seo?.description || 'Review the Terms & Conditions for using SmartHouseRenovate guides, tutorials, and editorial content.',
     keywords: seo?.keywords,
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    robots: parseRobotsMeta(undefined, seo?.noIndex),
     alternates: { canonical: seo?.canonicalUrl || '/terms' },
   }
 }

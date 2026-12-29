@@ -33,6 +33,9 @@ export const metadata: Metadata = {
   title: 'SmartHouseRenovate | Home Improvement, DIY & Design Ideas',
   description:
     'Find approachable renovation advice, weekend DIY projects, and timeless interior design inspiration at SmartHouseRenovate.',
+  authors: [{ name: 'SmartHouseRenovate Editorial Team' }],
+  publisher: 'SmartHouseRenovate',
+  robots: { index: true, follow: true },
   icons: {
     icon: '/logo.png',
     shortcut: '/logo.png',
