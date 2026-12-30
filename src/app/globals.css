@@ -22,7 +22,6 @@
   body {
     background: #f7f5ef;
     color: #252721;
-    cursor: url('/cursor-hammer.png') 4 4, auto;
   }
 
   a,
@@ -30,7 +29,7 @@
   [role='button'],
   select,
   summary {
-    cursor: url('/cursor-hammer.png') 4 4, pointer;
+    cursor: pointer;
   }
 
   input,

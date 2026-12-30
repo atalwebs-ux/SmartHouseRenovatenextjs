@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
-import HammerCrackOverlay from '@/components/HammerCrackOverlay'
 import './globals.css'
 
 const inter = localFont({
@@ -56,7 +55,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${playfair.variable}`}>
       <body suppressHydrationWarning className="relative font-sans">
-        <HammerCrackOverlay />
         {children}
       </body>
     </html>
